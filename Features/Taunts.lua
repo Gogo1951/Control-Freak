@@ -29,12 +29,7 @@ function ns:HandleTaunt(
 
 	if outcome == "FAIL" then
 		local formatKey = MISS_FORMATS[missType] or "TAUNT_FAILED"
-		--[[
-		    The immune line is the one failure format that leads with the MOB:
-		    the immunity is what happened, where the other three have nothing to
-		    say beyond "it did not land". So its parts run mob, taunter, taunt
-		    rather than the taunter-first order the rest share.
-		]]
+		-- The immune line leads with the MOB (the immunity is what happened), so its parts run mob, taunter, taunt.
 		if formatKey == "TAUNT_IMMUNE" then
 			ns:Alert(
 				feature.failed,
@@ -57,24 +52,16 @@ function ns:HandleTaunt(
 		return
 	end
 
-	--[[
-	    No target: an AOE taunt reports the cast, not a mob, so the section draws
-	    no target filter and the gate is handed nothing to filter on. The destGUID
-	    the log happened to report first would only ever have been one mob of many.
-	]]
+	-- An AOE taunt reports the cast, not a mob: the section draws no target filter, and the first destGUID would be one of many.
 	if ns.IsAoeTaunt(ability) then
 		ns:Alert(feature.aoe, "TAUNT_AOE", { sourcePart, spellPart }, sourceFlags, nil, nil)
 		return
 	end
 
 	--[[
-	    A taunt on a mob that was already hitting the taunter is a threat refresh,
-	    not a save, and reporting those buries the ones that mattered. Only a
-	    positive match is suppressed, so a mob whose target we never saw still
-	    announces.
-
-	    Recorded either way: the mob is theirs now, so the next taunt on it from
-	    the same player is the noise this exists to drop.
+	    A taunt on a mob already hitting the taunter is a threat refresh, not a
+	    save. Only a positive match is suppressed, so a mob whose target we never
+	    saw still announces. Recorded either way: the mob is theirs now.
 	]]
 	local alreadyTheirs = ns.EnemyWasAlreadyOn(destGUID, sourceGUID)
 	ns.RememberEnemyTarget(destGUID, sourceGUID)

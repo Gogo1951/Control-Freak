@@ -1,6 +1,7 @@
 local _, ns = ...
 
 local L = ns.L
+local Kit = ns.OptionsKit
 
 local function Feature()
 	return ns.db.profile.badPriests
@@ -10,10 +11,7 @@ local function Section()
 	return ns.db.profile.badPriests.alert
 end
 
---[[
-    Zero is the "Always" end of the health ladder rather than a percentage, so it
-    takes a string of its own instead of the format.
-]]
+-- Zero is the "Always" end of the health ladder, not a percentage, so it takes its own string.
 local healthValues = {}
 for _, percent in ipairs(ns.SHIELD_HEALTH_THRESHOLDS) do
 	if percent == 0 then
@@ -24,44 +22,27 @@ for _, percent in ipairs(ns.SHIELD_HEALTH_THRESHOLDS) do
 end
 
 --[[
-    Bad Shields is the whole tab today, and it bends the block in the one way no
-    other section does: it reads a FRIENDLY target rather than an enemy, so it
-    carries no target filter and passes noTarget. That frees the slot beside the
-    switch, which every other section in the add-on gives to the Against ladder,
-    and the health choice takes it. The switch reads "Enable Alerts for
-    Bad Shields" and the dropdown beside it finishes the sentence with when to
-    make an exception.
-
-    One row rather than a whose pair, the way Armor Debuffs draws it: the cast is
-    the healer's and the problem is the tank's, so "My" would be wrong.
+    Reads a FRIENDLY target, so no target filter and noTarget: the slot beside the
+    switch (the Against ladder everywhere else) takes the health choice. One row,
+    like Armor Debuffs: the cast is the healer's and the problem is the tank's.
 ]]
 function ns.BuildBadPriestsOptions()
 	local args = {}
 	local hidden = ns.AddFeatureScope(args, Feature, "BAD_PRIESTS_SUMMARY", "BAD_PRIESTS_ENABLE", 1, "badPriests")
 
-	--[[
-	    A client whose data carries no Power Word: Shield row can never fire this
-	    tab, so it says so between the summary and the switch. Read from the data
-	    rather than the flavor (COMPATIBILITY: data first); Season of Discovery is
-	    the shipping client that leaves the row out, which is why the line names it.
-	]]
+	-- No Power Word: Shield row means this tab can never fire, so say so. Read from the data, not the flavor (COMPATIBILITY: data first); Season of Discovery is the shipping client that omits it.
 	local hasShield = false
 	for _, group in ipairs(ns.ABILITY_GROUPS) do
 		if group.category == "SHIELD" then
 			hasShield = true
 		end
 	end
-	local function StatusHidden()
+	args.discoveryStatus = Kit.StatusLine(function()
+		return not hasShield and L["BAD_PRIESTS_DISCOVERY_STATUS"] or nil
+	end, 2.3)
+	args.discoveryStatusSpace = Kit.Spacer(2.6, function()
 		return hasShield
-	end
-	args.discoveryStatus = {
-		type = "description",
-		name = ns.OptionsSubLabel(L["BAD_PRIESTS_DISCOVERY_STATUS"]),
-		fontSize = "medium",
-		order = 2.3,
-		hidden = StatusHidden,
-	}
-	args.discoveryStatusSpace = ns.OptionsSpacer(2.6, StatusHidden)
+	end)
 
 	ns.AddWhoseAlertSection(args, "alert", Section, 20, hidden, {
 		headerKey = "BAD_PRIESTS_HEADER",
@@ -90,43 +71,45 @@ function ns.BuildBadPriestsOptions()
 			end,
 			set = function(_, value)
 				Section().health = value
+				ns.RefreshSettings()
 			end,
 		},
-		--[[
-		    Under the indent because it narrows who counts, the way Ignore Tanks
-		    does on Parries.
-		]]
+		-- Narrows who counts, like Ignore Tanks on Parries.
 		extraRow = function(rowArgs, order, rowsHidden)
-			rowArgs.selfOnlyRow = ns.OptionsSubRow(order + 1, rowsHidden, {
-				selfOnly = {
-					type = "toggle",
-					name = ns.OptionsSubLabel(L["BAD_PRIESTS_SELF_ONLY"]),
-					desc = L["BAD_PRIESTS_SELF_ONLY_DESC"],
-					width = ns.OPTIONS_SUB_LABEL_WIDTH,
-					order = 1,
-					get = function()
-						return Section().selfOnly
-					end,
-					set = function(_, value)
-						Section().selfOnly = value
-					end,
-				},
+			rowArgs.selfOnlyRow = Kit.SubToggleRow(order + 1, rowsHidden, {
+				type = "toggle",
+				name = L["BAD_PRIESTS_SELF_ONLY"],
+				desc = L["BAD_PRIESTS_SELF_ONLY_DESC"],
+				get = function()
+					return Section().selfOnly
+				end,
+				set = function(_, value)
+					Section().selfOnly = value
+					ns.RefreshSettings()
+				end,
 			})
 		end,
-		--[[
-		    The whisper goes to the healer rather than into the player's own window
-		    or the group's chat, so it sits below the block's example with an
-		    example of its own.
-		]]
+		-- The whisper goes to the healer, not an alert output, so it sits below the example with one of its own.
 		afterSample = function(rowArgs, order, rowsHidden)
 			ns.AddWhisperRow(rowArgs, "alert", order, rowsHidden, {
 				labelKey = "BAD_PRIESTS_WHISPER",
 				descKey = "BAD_PRIESTS_WHISPER_DESC",
 				cooldownDescKey = "BAD_PRIESTS_COOLDOWN_DESC",
 				cooldowns = ns.BAD_PET_COOLDOWNS,
-				sample = {
-					key = "SHIELD_WHISPER",
-					args = { ns.SpellPart(ns.SAMPLE_SPELL_IDS.POWER_WORD_SHIELD), ns.SamplePlayer() },
+				composer = {
+					kind = "shield",
+					values = function()
+						return {
+							name = ns.SampleOther("PRIEST"),
+							spell = ns.SpellPart(ns.SAMPLE_SPELL_IDS.POWER_WORD_SHIELD),
+							tank = ns.SamplePlayer(),
+						}
+					end,
+					tokens = {
+						{ "name", "MESSAGE_TOKEN_SHIELD_NAME" },
+						{ "spell", "MESSAGE_TOKEN_SHIELD_SPELL" },
+						{ "tank", "MESSAGE_TOKEN_SHIELD_TANK" },
+					},
 				},
 				getWhisper = function()
 					return Section().whisper

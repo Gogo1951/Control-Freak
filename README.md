@@ -4,9 +4,16 @@ Combat announcer for taunts, interrupts, fears, tank deaths, bad pets, parries, 
 
 **TL;DR:** Tells you what happened, who caused it, and what needs fixing while the fight is still happening. Less combat-log archaeology after the wipe, more information when it matters, so you can make better decisions and have cleaner runs.
 
+### Monitoring
+
 <img width="800" src="https://github.com/user-attachments/assets/80215a1a-26a7-4f6a-888a-9bb70e3cfd26" />
 
-### Example Messages
+* **Taunts, Fears, & Interrupts** // Know whose taunt grabbed the mob, whose fear just scattered the pull, and who shut down the cast before it landed.
+* **Incapacitated & Tank Deaths** // Call out dangerous stuns, fears, silences, and other loss-of-control effects with the spell, and dispel type. Get an immediate warning when a tank goes down.
+* **Feel Peer Pressure** // Get pinged the moment another player of your class pops a cooldown, so you can stack yours on top.
+* **Your Alerts, Your Rules** // Customize where alerts appear, which enemies count, and which sounds play. Most alerts stay in your own window, and group announcements stay quiet when you're ungrouped or in PvP.
+
+> Sample Messages
 
 > **Taunt Lands, 🔊 & Self:** Taunt! Prima used [Taunt] on Lucifron // Control Freak
 
@@ -14,30 +21,35 @@ Combat announcer for taunts, interrupts, fears, tank deaths, bad pets, parries, 
 
 > **Healer Incapacitated, 🔊 & Raid:** Healer Incapacitated for 8 seconds! Katz is afflicted by [Panic] from Magmadar // Control Freak
 
+### Naughty List
+
+* **Catch the Culprits** // Catch pets left on taunt, shields that starve a rage tank, novas that strand the pull, and parry monkeys in front of the boss.
+* **Polite Whispers** // A polite whisper can set them straight.
+* **Own Your Parries** // Get parried by a raid boss and your group hears your confession, with a running count.
+* **Pick Your Battles** // Switch off any culprit you don't mind, or the whole list at once.
+
+> Sample Messages
+
 > **Pet Taunts a Boss, Message To Spek:** Naughty Pet! Your pet Fluffy used [Growl] on Baron Geddon. Right-click the ability to turn off auto-cast // Control Freak
+
+### Tanking Tools
+
+* **Cold Openers** // Find out when your opening ability is dodged, parried, or missed in the first seconds of a pull, while there's still time to win the threat back.
+* **Armor Debuffs** // See how long the group took to strip a boss's armor, so you know exactly when to open up.
+* **Off Until You Want It** // Starts off while these tools are in beta. Turn them on in the options whenever you're ready.
+
+> Sample Messages
 
 > **Armor Debuffs Stacked, Self:** Armor Stripped! Firemaw became vulnerable after 2.4 seconds // Control Freak
 
 ## Setup
 
 1. Install the add-on, ideally using [CurseForge](https://www.curseforge.com/wow/addons/control-freak) or [Wago](https://addons.wago.io/addons/control-freak).
-2. Type `/freak`, or Shift + Middle-Click the mini-map button, to open the Options Interface.
+2. Type `/freak`, or pick Control Freak Options in the mini-map menu, to open the Options Interface.
 3. Walk the tabs. Every tab but Tanking Tools is on out of the box, and most lines print only to your own window.
 4. Decide what your group hears. Five of your own lines announce out of the box, because the group needs them the moment they happen: a failed taunt, an AoE taunt, a fear you cast, a long incapacitation in a party, and your own parries on a raid boss.
 5. Narrow each tab to when it matters, like only while you're tanking or only inside dungeons and raids.
 6. _"When you do things right, people won't be sure you've done anything at all."_
-
-## Features
-
-🛡️ **Taunts, Fears, & Interrupts** // Know whose taunt grabbed the mob, whose fear just scattered the pull, and who shut down the cast before it landed.
-
-😵 **Incapacitated & Tank Deaths** // Call out dangerous stuns, fears, silences, and other loss-of-control effects with the spell, and dispel type. Get an immediate warning when a tank goes down.
-
-🐒 **Naughty List** // Catch pets left on taunt, shields that starve a rage tank, novas that strand the pull, and parry monkeys in front of the boss. A polite whisper can set them straight.
-
-🚂 **Feel Peer Pressure** // Get pinged the moment another player of your class pops a cooldown, so you can stack yours on top.
-
-🦺 **Your Alerts, Your Rules** // Customize where alerts appear, which enemies count, and which sounds play. Most alerts stay in your own window, and group announcements stay quiet when you're ungrouped or in PvP.
 
 ## Tips & Tricks
 
@@ -45,16 +57,13 @@ Combat announcer for taunts, interrupts, fears, tank deaths, bad pets, parries, 
 
 Plenty of add-ons and WeakAuras already handled announcements, but each had its own interface and its own filter settings. Wanting a callout only on bosses, or only while you're tanking or healing, meant hunting for that option in every one of them, when it existed at all. Control Freak brings those great ideas under one roof, with one consistent layout and plenty of easy settings: every alert on every tab is built from the same block, so once you've set one, you know how to set them all.
 
-### Mini-Map Button
+### Mini-map Button
 
 | Click | What It Does |
 |---|---|
-| Left-Click | Turns Monitoring on or off |
-| Right-Click | Turns the Naughty List on or off |
-| Shift + Left-Click | Turns Tanking Tools on or off |
-| Shift + Middle-Click | Opens the Options Interface |
+| Hover or Left-Click | Opens the mini-map menu |
 
-Hovering the button shows which of the three are on right now. While All Alerts is off, only Shift + Middle-Click does anything.
+The menu shows what's on, switches All Alerts, each group and each feature on or off in one click, and opens Control Freak Options.
 
 ## Testing & Localization Status
 
@@ -102,16 +111,3 @@ Hovering the button shows which of the three are on right now. While All Alerts 
 * Terciob's [Details! Damage Meter](https://www.curseforge.com/wow/addons/details)
 * Suicidal\_Katt's [Threat Plates](https://www.curseforge.com/wow/addons/tidy-plates-threat-plates)
 * dfherr's [ThreatClassic2](https://www.curseforge.com/wow/addons/threatclassic2)
-
-### 🟡 Overlaps
-
-* Treebonker's [OmniCD](https://www.curseforge.com/wow/addons/omnicd)
-* Stanzilla's [WeakAuras](https://www.curseforge.com/wow/addons/weakauras-2)
-
-### 🔴 Alternatives
-
-* krzysiek\_7\_5's [InterruptAnnouncer](https://www.curseforge.com/wow/addons/interruptannouncer)
-* SpaceCorp's [iTaunted](https://www.curseforge.com/wow/addons/i-taunted)
-* D4KiR's [LossOfControlMessages](https://www.curseforge.com/wow/addons/lossofcontrolmessages)
-* GrumpyPlayers's [TankWarningsClassic](https://www.curseforge.com/wow/addons/tankwarningsclassic)
-* Nitrak's [Vocal Raid Assistant](https://www.curseforge.com/wow/addons/vocalraidassistant)

@@ -271,7 +271,7 @@ ns.ABILITIES = {
 How We Got the Data
 
 Last Validated
-	2026-10-28, Season of Discovery 1.15.9.70576
+	2026-11-27, wago.tools, Season of Discovery 1.15.9.70576
 
 Notes
 	- Every ability Control Freak watches on Season of Discovery, one row per checkbox in the options panel, grouped by class, with the pets' taunts and the items last.
@@ -308,4 +308,7 @@ wago.tools
 	https://wago.tools/db2/SpellCooldowns?build=1.15.9.70003
 	https://wago.tools/db2/ItemEffect?build=1.15.9.70576
 	https://wago.tools/db2/ItemSparse?build=1.15.9.70576
+
+QuestieDB
+	None.
 ]]

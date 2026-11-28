@@ -1,23 +1,16 @@
 local _, ns = ...
 
 local L = ns.L
-local GetColor = ns.GetColor
+local Kit = ns.OptionsKit
 
 --------------------------------------------------------------------------------
 -- Spell Toggle Widget
 --------------------------------------------------------------------------------
 
 --[[
-    A checkbox that shows the spell's own game tooltip on hover, used via
-    dialogControl on the ability rows. AceGUI's stock CheckBox fires its OnEnter
-    straight at AceConfigDialog, which draws the name-and-desc tooltip and leaves
-    no room for the real one, so the row carries its own widget instead. Same
-    approach as Magic Eraser's item-link rows: the AceGUI widget the option would
-    have used, plus mouse handling that opens a GameTooltip on the thing itself.
-
-    The spell to show arrives in the option's arg field, which AceConfig passes
-    through untouched. It is the highest rank this client has, so the tooltip
-    reads for the character looking at it rather than for rank 1.
+    Checkbox that shows the spell's own tooltip. The stock CheckBox sends OnEnter
+    to AceConfigDialog, which draws name/desc and leaves no room for the real one.
+    The option's arg carries the spell id (highest rank this client has).
 ]]
 local AceGUI = LibStub("AceGUI-3.0")
 local SPELL_TOGGLE_WIDGET_VERSION = 1
@@ -90,10 +83,7 @@ function spellToggleMethods:SetDisabled(disabled)
 	end
 end
 
---[[
-    AceConfigDialog drives every toggle through these; this row has no tristate,
-    no inline description, and no image of its own.
-]]
+-- AceConfigDialog calls these on every toggle; this row has no use for them.
 function spellToggleMethods:SetTriState() end
 
 function spellToggleMethods:SetDescription() end
@@ -166,16 +156,12 @@ local CLASS_ORDER = {
 	"ITEM",
 }
 
---[[
-    Pet abilities belong to the pet, not the class, so the heading says so. Built
-    from a format string rather than concatenation, since a locale may not put the
-    qualifier after the class name.
-]]
+-- Pet heading comes from a format string: a locale may not put the qualifier after the class name.
 local BUCKET_SUFFIXES = { "", "Pet" }
 
 local function ClassLabel(class, isPet)
 	if class == "ITEM" then
-		return GetColor("MUTED") .. L["ABILITIES_ITEMS"] .. "|r"
+		return Kit.Color("MUTED", L["ABILITIES_ITEMS"])
 	end
 	local name = ns.ClassName(class)
 	if isPet then
@@ -189,31 +175,23 @@ local function ClassLabel(class, isPet)
 end
 
 --[[
-    One toggle per ability, reading the groups ns.BuildAbilityIndex built in
-    Features/Ability-Index.lua. It has already dropped what this flavor does not
-    have and what this client's spell data does not know, so every group here has
-    a rank to draw. Unchecking a row ignores every rank at once, including the
-    ranks this client cannot see, so a character who levels or changes flavor
-    keeps the choice they made.
+    Reads the groups ns.BuildAbilityIndex built (Features/Ability-Index.lua), which
+    already dropped unknown spells, so every group has a rank to draw. Unchecking
+    ignores every rank, including ones this client cannot see, so the choice
+    survives leveling or a flavor change.
 
     options:
       categories  -- set of ability categories to draw
       order       -- the first group's order
       hidden      -- optional predicate hung on every group
-      kindPicker  -- draws each row's kind beside it: a Single Target / AOE
-                     dropdown where the data offers a choice, the fixed kind as
-                     text elsewhere; the Taunts tab's, see ns.GetTauntKind in
-                     Features/Ability-Index.lua
+      kindPicker  -- Single Target / AOE dropdown beside each row (Taunts tab);
+                     see ns.GetTauntKind in Features/Ability-Index.lua
 ]]
 function ns.BuildAbilityToggles(options)
 	local args = {}
 	local byClass = {}
 	local hidden = options.hidden
 
-	--[[
-	    Bucketed by class AND by whether the ability is the class's or its pet's, so
-	    a panel showing both keeps them under separate headings.
-	]]
 	for _, group in ipairs(ns.ABILITY_GROUPS) do
 		if options.categories[group.category] then
 			local bucketKey = group.class .. (group.category == "PET_TAUNT" and "Pet" or "")
@@ -251,34 +229,21 @@ function ns.BuildAbilityToggles(options)
 						name = label,
 						-- The widget reads arg to pick the spell whose tooltip it shows.
 						arg = group.maxRankId,
-						--[[
-						    One per row. Two columns puts each cell at half the row, which
-						    is not enough for the longest ability names -- "Masterwork
-						    Target Dummy" wrapped onto a second line and left the row
-						    ragged. Sorted by name within the class, so the column reads
-						    alphabetically. A row with its kind beside it takes the
-						    label half instead, so the kind lines up with the dropdowns
-						    above the list.
-						]]
+						-- Full width: two columns wrapped long names ("Masterwork Target Dummy"). With a kind picker the label takes the half width so kinds line up with the dropdowns above.
 						width = options.kindPicker and ns.OPTIONS_GROUP_LABEL_WIDTH or "full",
 						order = index * 2 - 1,
 						get = IsTracked,
 						set = function(_, value)
 							ns.SetAbilityTracked(group.entry, value)
+							ns.RefreshSettings()
 						end,
 					}
 
-					--[[
-					    A taunt whose kind is fixed shows it as silver text in the
-					    dropdown's column: a greyed dropdown on every row read as broken.
-					    Only an entry the data marks kindChoice gets the dropdown.
-					]]
+					-- A fixed kind shows as text: a grayed dropdown on every row read as broken. Only kindChoice entries get the dropdown.
 					if options.kindPicker and ns.IsTauntKindLocked(group.entry) then
 						classArgs["kind" .. index] = {
 							type = "description",
-							name = ns.OptionsSubLabel(
-								L[group.entry.isAoe and "TAUNTS_KIND_AOE" or "TAUNTS_KIND_SINGLE"]
-							),
+							name = Kit.SubLabel(L[group.entry.isAoe and "TAUNTS_KIND_AOE" or "TAUNTS_KIND_SINGLE"]),
 							fontSize = "medium",
 							width = ns.OPTIONS_CONTROL_WIDTH,
 							order = index * 2,
@@ -296,7 +261,7 @@ function ns.BuildAbilityToggles(options)
 								AOE = L["TAUNTS_KIND_AOE"],
 							},
 							sorting = ns.TAUNT_KINDS,
-							-- Greyed while the row is unticked: an ignored taunt reports nothing either way.
+							-- Grayed while the row is unticked: an ignored taunt reports nothing either way.
 							disabled = function()
 								return not IsTracked()
 							end,
@@ -307,6 +272,7 @@ function ns.BuildAbilityToggles(options)
 							set = function(_, value)
 								local default = entry.isAoe and "AOE" or "SINGLE"
 								ns.db.profile.tauntKinds[entry.triggers[1]] = value ~= default and value or nil
+								ns.RefreshSettings()
 							end,
 						}
 					end

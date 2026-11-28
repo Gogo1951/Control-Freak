@@ -7,13 +7,7 @@ local GetClientHeader = ns.GetDiagnosticClientHeader
 -- API Endpoints
 --------------------------------------------------------------------------------
 
---[[
-    Existence and shape checks only: read-only, no side effects, no protected
-    calls. One row per API Control Freak actually calls or guards, wherever it
-    lives -- nothing incidental, and nothing the add-on does not use. A FAIL on a
-    guarded API names the guard that is about to go quiet rather than leaving it
-    silent.
-]]
+-- Existence and shape checks only: read-only, no protected calls. One row per API actually called or guarded; a FAIL on a guarded API names the guard that is about to go quiet.
 ns.DIAGNOSTIC_API_CHECKS = {
 	-- { label, testFunction }
 	{
@@ -107,12 +101,7 @@ ns.DIAGNOSTIC_API_CHECKS = {
 			return type(C_Spell) == "table" and type(C_Spell.IsSpellDataCached) == "function"
 		end,
 	},
-	--[[
-	    Validate Data's item reads, for the items the Abilities file's ITEM rows
-	    name. One a client lacks leaves its columns blank. The stat read goes
-	    through ns.GetItemStats, which takes C_Item.GetItemStats or the legacy
-	    global, so the pair is listed as both halves.
-	]]
+	-- Validate Data's item reads. ns.GetItemStats takes C_Item.GetItemStats or the legacy global, so the pair is listed as both halves.
 	{
 		"C_Item.RequestLoadItemDataByID (Validate Data)",
 		function()
@@ -268,10 +257,43 @@ ns.DIAGNOSTIC_API_CHECKS = {
 			return type(PlaySoundFile) == "function"
 		end,
 	},
+	-- Features/Announcements.lua sends through whichever of these two the client ships, modern first.
 	{
-		"SendChatMessage",
+		"C_ChatInfo.SendChatMessage (announced lines, modern path)",
+		function()
+			return type(C_ChatInfo) == "table" and type(C_ChatInfo.SendChatMessage) == "function"
+		end,
+	},
+	{
+		"SendChatMessage (announced lines, legacy path)",
 		function()
 			return type(SendChatMessage) == "function"
+		end,
+	},
+	-- Absent on Classic, where nothing holds add-on chat back; on WoW Forever a boss fight does.
+	{
+		"C_ChatInfo.InChatMessagingLockdown (announced lines held in a boss fight)",
+		function()
+			return type(C_ChatInfo) == "table" and type(C_ChatInfo.InChatMessagingLockdown) == "function"
+		end,
+	},
+	-- Absent on Classic, where no value is ever hidden; on WoW Forever every hidden-value check reads through it.
+	{
+		"issecretvalue (hidden values, WoW Forever)",
+		function()
+			return type(issecretvalue) == "function"
+		end,
+	},
+	{
+		"GetPetActionInfo (pet check)",
+		function()
+			return type(GetPetActionInfo) == "function"
+		end,
+	},
+	{
+		"IsPlayerSpell (Alert Context's known spells)",
+		function()
+			return type(IsPlayerSpell) == "function"
 		end,
 	},
 	{
@@ -363,25 +385,31 @@ ns.DIAGNOSTIC_API_CHECKS = {
 -- Alert Context
 --------------------------------------------------------------------------------
 
---[[
-    The add-on's own example reports. The privacy note its chat capture needs is
-    the shared EVENT_LOG_PRIVACY line beneath the box.
-]]
-ns.DiagnosticsStrings.EVENT_LOG_EXAMPLES = "Best for 'it never fires' reports. The raw combat log, other add-ons' messages and other units' interrupted casts are left out; the ones "
-	.. ns.ADDON_TITLE
-	.. " acted on are written in as they happen."
+-- The privacy note its chat capture needs is the shared EVENT_LOG_PRIVACY line beneath the box.
+if ns.FLAVOR == "Camelot" then
+	ns.DiagnosticsStrings.EVENT_LOG_EXAMPLES =
+		"Best for 'it never fires' reports. Other units' interrupted and ended casts are left out, so an interrupt that never reported shows only your own cast."
+else
+	ns.DiagnosticsStrings.EVENT_LOG_EXAMPLES = "Best for 'it never fires' reports. The raw combat log, other add-ons' messages and other units' interrupted casts are left out; the ones "
+		.. ns.ADDON_TITLE
+		.. " acted on are written in as they happen."
+end
+
+-- WoW Forever can hide a value mid-fight, and a hidden one errors when turned into text, so every read that can come back hidden prints through this. Classic has no issecretvalue.
+local function Shown(value)
+	if issecretvalue and issecretvalue(value) then
+		return "<secret>"
+	end
+	return tostring(value)
+end
 
 --[[
-    Where an announced line or a whisper can go right now. ns:Alert skips group
-    chat in a battleground or arena, and with no group channel an announced line
-    goes nowhere. A whisper election that never hears the other clients' bids,
-    because the prefix did not register, sends one whisper per Control Freak
-    user rather than one in all.
-
-    Each Announce choice is then resolved through ns.ResolveAlertDestination,
-    the call every alert makes, on a row with its print box ticked: In a Party
-    finds no channel in a raid, and a row that finds none falls back to its
-    print, so "announced nowhere" and "printed instead" read apart.
+    ns:Alert skips group chat in a battleground or arena; on WoW Forever the game
+    also holds add-on chat in a boss fight and a held line falls back to its
+    print. A whisper election that never hears other bids (prefix unregistered)
+    sends one whisper per user. Each Announce choice resolves through
+    ns.ResolveAlertDestination on a row with print ticked, so "announced nowhere"
+    and "printed instead" read apart.
 ]]
 local function AppendAnnounceContext(lines)
 	local _, instanceType = IsInInstance()
@@ -392,6 +420,12 @@ local function AppendAnnounceContext(lines)
 		tostring(instanceType),
 		(instanceType == "pvp" or instanceType == "arena") and ", announcing is skipped here" or ""
 	)
+	if type(C_ChatInfo.InChatMessagingLockdown) == "function" then
+		lines[#lines + 1] = string.format(
+			"C_ChatInfo.InChatMessagingLockdown() = %s (true or <secret> holds every announced line)",
+			Shown(C_ChatInfo.InChatMessagingLockdown())
+		)
+	end
 	local choices = {}
 	for _, scope in ipairs(ns.ANNOUNCE_SCOPES) do
 		local doPrint, channel = ns.ResolveAlertDestination({ row = { print = true, announce = scope } }, nil, "row")
@@ -405,18 +439,9 @@ local function AppendAnnounceContext(lines)
 	)
 end
 
---[[
-    Every alert section on every tab, found by the rows it carries rather than
-    listed by name, so a new section shows up here without an edit: its switch,
-    each row's print box and resolved announce, its target filters, its sound,
-    and then every other setting it stores -- a health floor, a whisper, a
-    cooldown, the Incapacitated effect boxes -- since any of them can keep a
-    line quiet. A sound whose stored name LibSharedMedia no longer knows plays
-    nothing, behind a blank picker. A feature's own settings beyond its scope
-    questions (Bad Pets' whisper, the Tank Deaths class rows) print on a line of
-    their own.
-]]
-local SECTION_ROW_KEYS = { "mine", "others", "short", "long" }
+-- Sections are found by the rows they carry, not listed by name, so a new one shows up without an edit. A sound whose stored name LibSharedMedia no longer knows plays nothing behind a blank picker. A feature's own settings beyond its scope questions print on a line of their own.
+-- pet is WoW Forever's Taunts row for the player's own pet.
+local SECTION_ROW_KEYS = { "mine", "others", "short", "long", "pet" }
 
 -- Printed by SectionLine in a fixed order, so the catch-all below skips them.
 local SECTION_SHOWN_KEYS = {
@@ -439,6 +464,14 @@ local function SortedKeys(value)
 		return tostring(a) < tostring(b)
 	end)
 	return keys
+end
+
+local function CountKeys(value)
+	local count = 0
+	for _ in pairs(value) do
+		count = count + 1
+	end
+	return count
 end
 
 -- One level of a settings table on one line; anything deeper reads as {...}.
@@ -560,16 +593,7 @@ local function AppendSoundContext(lines)
 		string.format("LibSharedMedia sounds available = %d", #LibStub("LibSharedMedia-3.0"):List("sound"))
 end
 
---[[
-    What the ability rows hold on this client: the folder they came from, how
-    many of its entries this client's spell data answered for, how many rows
-    each tab drew and which of those it has unticked (a tab with no rows can
-    never fire here), and how every taunt that can go either way is being
-    reported. Incapacitated rides along because its trigger is not an ability
-    at all: a client without the loss-of-control pair keeps that tab silent, and
-    an effect the panel offers no box for is dropped, so whatever is on the
-    player right now prints with the boxes it maps to.
-]]
+-- Incapacitated rides along: its trigger is not an ability, so a client without the loss-of-control pair keeps that tab silent, and an effect the panel offers no box for is dropped.
 local function AppendAbilityContext(lines)
 	lines[#lines + 1] = ""
 	lines[#lines + 1] = string.format(
@@ -599,11 +623,7 @@ local function AppendAbilityContext(lines)
 	end
 	lines[#lines + 1] = "Ability rows per tab (drawn/ignored): " .. table.concat(counts, " ")
 
-	--[[
-	    By name, since an unticked row is the commonest reason one ability never
-	    fires while its tab does. A row whose data ships it unticked says so, so
-	    it is not read as one the player unticked.
-	]]
+	-- By name: an unticked row is the commonest reason one ability never fires while its tab does. A row whose data ships it unticked says so.
 	local ignoredNames = {}
 	for _, group in ipairs(ns.ABILITY_GROUPS) do
 		if ns.IsAbilityIgnored(group.entry) then
@@ -653,11 +673,7 @@ local function AppendAbilityContext(lines)
 	end
 end
 
---[[
-    Armor Debuffs waits on each extra only when its box is ticked AND somebody in
-    the group could cast it, so a report that never prints is usually an extra
-    still being waited on. Prints both halves for each one.
-]]
+-- A report that never prints is usually an extra still waited on: it waits only when its box is ticked AND somebody in the group could cast it.
 local function AppendArmorContext(lines, profile)
 	local armor = profile.tankingTools and profile.tankingTools.armor
 	if type(armor) ~= "table" then
@@ -679,12 +695,7 @@ local function AppendArmorContext(lines, profile)
 	end
 end
 
---[[
-    Peer Pressure only ever reports a cooldown of the player's own class, so a
-    tab with every switch on still stays quiet for a class with no rows on this
-    client or every row unticked, and its Others' row stays quiet in a group
-    with no other player of that class in it. Prints both halves.
-]]
+-- Peer Pressure only reports the player's own class, so a tab with every switch on stays quiet for a class with no rows (or all unticked), and Others' stays quiet with no other player of that class.
 local function AppendPeerPressureContext(lines)
 	local _, playerClass = UnitClass("player")
 	local drawn, ticked = 0, 0
@@ -719,20 +730,162 @@ local function AppendPeerPressureContext(lines)
 		.. (#classmates > 0 and table.concat(classmates, ", ") or "none")
 end
 
+-- Runs only on a real zone-in, never after /reload, and waits for PET_BAR_UPDATE while the bar is empty. The bar is read as Features/Bad-Pets.lua reads it: a PET_TAUNT row by spell id, else by name, skipping unticked rows.
+local function AppendPetCheckContext(lines, profile)
+	lines[#lines + 1] = ""
+	if ns.FLAVOR == "Camelot" then
+		local taunts = profile.forever and profile.forever.taunts
+		lines[#lines + 1] = string.format(
+			"Pet check: forever.taunts.enabled=%s taunt.enabled=%s petCheck=%s -> on=%s",
+			tostring(taunts and taunts.enabled),
+			tostring(taunts and taunts.taunt and taunts.taunt.enabled),
+			tostring(taunts and taunts.petCheck),
+			tostring(ns.IsForeverPetCheckOn ~= nil and ns.IsForeverPetCheckOn())
+		)
+	else
+		local feature = profile.badPets
+		local on = type(feature) == "table"
+			and feature.enabled
+			and feature.alert.enabled
+			and feature.petCheck == true
+			and ns.IsFeatureGroupOn("badPets")
+		lines[#lines + 1] = string.format(
+			"Pet check: badPets.enabled=%s alert.enabled=%s petCheck=%s featureGroups.naughtyList=%s -> on=%s",
+			tostring(feature and feature.enabled),
+			tostring(feature and feature.alert and feature.alert.enabled),
+			tostring(feature and feature.petCheck),
+			tostring(ns.IsFeatureGroupOn("badPets")),
+			tostring(on and true or false)
+		)
+	end
+	local inInstance, instanceType = IsInInstance()
+	lines[#lines + 1] = string.format(
+		"Pet check: in a dungeon or raid = %s, pet = %s, waiting for the pet bar = %s",
+		tostring(inInstance and (instanceType == "party" or instanceType == "raid") or false),
+		UnitExists("pet") and Shown(GetUnitName("pet", false)) or "none",
+		tostring(ns.eventFrame:IsEventRegistered("PET_BAR_UPDATE") and true or false)
+	)
+	if type(GetPetActionInfo) ~= "function" then
+		return
+	end
+	local filled, taunts = 0, {}
+	for slot = 1, NUM_PET_ACTION_SLOTS or 10 do
+		local name, _, isToken, _, _, autoCastEnabled, spellId = GetPetActionInfo(slot)
+		if name ~= nil and not (issecretvalue and issecretvalue(name)) then
+			filled = filled + 1
+			local entry = type(spellId) == "number" and ns.ABILITY_MAP[spellId]
+			if not entry then
+				for _, group in ipairs(ns.ABILITY_GROUPS) do
+					if group.category == "PET_TAUNT" then
+						for _, triggerId in ipairs(group.entry.triggers) do
+							if ns.GetSpellNameAndIcon(triggerId) == name then
+								entry = group.entry
+							end
+						end
+					end
+				end
+			end
+			if entry and entry.category == "PET_TAUNT" and not isToken then
+				taunts[#taunts + 1] = string.format(
+					"%s auto-cast=%s%s",
+					name,
+					Shown(autoCastEnabled),
+					ns.IsAbilityIgnored(entry) and " (row unticked)" or ""
+				)
+			end
+		end
+	end
+	lines[#lines + 1] = string.format(
+		"Pet bar: %d slot(s) filled, taunts: %s",
+		filled,
+		#taunts > 0 and table.concat(taunts, ", ") or "none"
+	)
+end
+
+-- WoW Forever has no combat log: only the player's and pet's own casts are read, with no scope gate or target filter. A player who knows no interrupt on the list never sees an interrupt line.
+local function AppendForeverContext(lines, profile)
+	local forever = profile.forever
+	if type(forever) ~= "table" then
+		lines[#lines + 1] = "forever: missing from the profile"
+		return
+	end
+	for _, featureKey in ipairs({ "taunts", "interrupts" }) do
+		local feature = forever[featureKey]
+		if type(feature) ~= "table" then
+			lines[#lines + 1] = string.format("forever.%s: missing from the profile", featureKey)
+		else
+			local skip, sectionKeys = { enabled = true }, {}
+			for key, value in pairs(feature) do
+				if IsSection(value) then
+					sectionKeys[#sectionKeys + 1] = key
+					skip[key] = true
+				end
+			end
+			table.sort(sectionKeys)
+			local extras = OtherSettings(feature, skip)
+			lines[#lines + 1] = string.format(
+				"forever.%s: enabled=%s%s",
+				featureKey,
+				tostring(feature.enabled),
+				#extras > 0 and (" " .. table.concat(extras, " ")) or ""
+			)
+			for _, key in ipairs(sectionKeys) do
+				lines[#lines + 1] = SectionLine("forever." .. featureKey, key, feature[key])
+			end
+		end
+	end
+
+	lines[#lines + 1] = ""
+	for _, event in ipairs({ "UNIT_SPELLCAST_SENT", "UNIT_SPELLCAST_SUCCEEDED" }) do
+		lines[#lines + 1] = string.format(
+			"%s registered (player and pet) = %s",
+			event,
+			tostring(ns.eventFrame:IsEventRegistered(event) and true or false)
+		)
+	end
+	lines[#lines + 1] = string.format(
+		"issecretvalue present = %s (a hidden mob name sends the line to you alone)",
+		tostring(type(issecretvalue) == "function")
+	)
+
+	if type(IsPlayerSpell) ~= "function" then
+		return
+	end
+	local _, playerClass = UnitClass("player")
+	local taunts = {}
+	for _, group in ipairs(ns.ABILITY_GROUPS) do
+		if group.category == "TAUNT" and group.class == playerClass then
+			local known = false
+			for _, spellId in ipairs(group.entry.triggers) do
+				known = known or IsPlayerSpell(spellId)
+			end
+			taunts[#taunts + 1] =
+				string.format("%s (%d) known=%s", tostring(group.name), group.maxRankId, tostring(known))
+		end
+	end
+	lines[#lines + 1] = "Your taunt rows: " .. (#taunts > 0 and table.concat(taunts, ", ") or "none for your class")
+	local interrupts = {}
+	for spellId in pairs(ns.INTERRUPT_SPELLS or {}) do
+		if IsPlayerSpell(spellId) then
+			interrupts[#interrupts + 1] = string.format("%s (%d)", tostring(ns.GetSpellNameAndIcon(spellId)), spellId)
+		end
+	end
+	table.sort(interrupts)
+	lines[#lines + 1] = string.format(
+		"Interrupts you know (of %d in ns.INTERRUPT_SPELLS): %s",
+		CountKeys(ns.INTERRUPT_SPELLS or {}),
+		#interrupts > 0 and table.concat(interrupts, ", ") or "none"
+	)
+end
+
 --[[
-    Control Freak's own context probe, and the first thing to read on a "nothing
-    ever fires" report. Scope is per feature, so after the active profile and
-    its two top-level switches this prints each feature's own scope settings,
-    only the questions its tab asks, and the resulting verdict, then the
-    player's own seat and the live world state they were measured against --
-    the target's rung and who the combat log last saw it swinging at included
-    -- and whether COMBAT_LOG_EVENT_UNFILTERED is actually on the frame.
-    The tanks ride along because the role dropdown's tank rungs and When Group
-    Has a Tank both read them, and a tab narrowed by either goes silent without
-    one. Then where a line can go, every alert section's settings, the armor
-    extras still being waited on, the game's own sound switches, what the
-    ability rows and any loss of control hold, and whether Peer Pressure has
-    a cooldown and a classmate to report. All reads.
+    The first thing to read on a "nothing ever fires" report. Scope is per
+    feature, so it prints each feature's own scope settings (only the questions
+    its tab asks), the verdict, the player's seat and the live world state they
+    were measured against, and whether COMBAT_LOG_EVENT_UNFILTERED is on the
+    frame. Tanks ride along because the tank rungs and When Group Has a Tank read
+    them. On WoW Forever the Forever page's switches and reacted-to spells replace
+    the tabs, seats, tanks and combat log. All reads.
 ]]
 function ns:BuildAlertContextReport()
 	local lines = { GetClientHeader(), "" }
@@ -747,6 +900,39 @@ function ns:BuildAlertContextReport()
 	-- Every setting below is this profile's, so a character on the wrong one reads as settings that never took.
 	lines[#lines + 1] = string.format("profile = %s", tostring(ns.db:GetCurrentProfile()))
 	lines[#lines + 1] = string.format("enabled (all alerts) = %s", tostring(profile.enabled))
+
+	if ns.FLAVOR == "Camelot" then
+		lines[#lines + 1] = string.format("showWelcome (login line) = %s", tostring(profile.showWelcome))
+		lines[#lines + 1] = ""
+		AppendForeverContext(lines, profile)
+		lines[#lines + 1] = ""
+		local _, playerClass = UnitClass("player")
+		lines[#lines + 1] = string.format(
+			"player = %s level %s, ns.playerGUID matches = %s",
+			tostring(playerClass),
+			tostring(UnitLevel("player")),
+			tostring(ns.playerGUID ~= nil and ns.playerGUID == UnitGUID("player"))
+		)
+		lines[#lines + 1] = string.format("IsInGroup() = %s", tostring(IsInGroup()))
+		lines[#lines + 1] = string.format("IsInRaid() = %s", tostring(IsInRaid()))
+		lines[#lines + 1] = string.format("IsInInstance() = %s, %s", tostring(inInstance), tostring(instanceType))
+		-- A single-target taunt's line names the target it was sent at, with the mark it wears.
+		if UnitExists("target") then
+			lines[#lines + 1] = string.format(
+				"target = %s, mark = %s",
+				Shown(GetUnitName("target", false)),
+				Shown(GetRaidTargetIndex("target"))
+			)
+		else
+			lines[#lines + 1] = "target = none"
+		end
+		AppendAnnounceContext(lines)
+		AppendSoundContext(lines)
+		AppendPetCheckContext(lines, profile)
+		AppendAbilityContext(lines)
+		return table.concat(lines, "\n")
+	end
+
 	-- The group switches sit between All Alerts and each feature's own, and IsFeatureGateOpen below reads them.
 	for _, group in ipairs(ns.FEATURE_GROUPS) do
 		lines[#lines + 1] =
@@ -759,11 +945,7 @@ function ns:BuildAlertContextReport()
 		if type(feature) ~= "table" then
 			lines[#lines + 1] = string.format("%s: missing from the profile", key)
 		else
-			--[[
-			    Only the scope questions this feature actually asks, in the order its
-			    tab draws them. A key printed for a tab that never shows it reads as
-			    a setting the player could not find.
-			]]
+			-- Only the questions this feature asks, in tab order: a key for a tab that never shows it reads as a setting the player could not find.
 			local scope = {}
 			for _, option in ipairs(ns.FEATURE_SCOPE_OPTIONS[key]) do
 				scope[#scope + 1] = option .. "=" .. tostring(feature[option])
@@ -779,13 +961,7 @@ function ns:BuildAlertContextReport()
 	end
 	lines[#lines + 1] = ""
 
-	--[[
-	    The player's own seat, which every role dropdown reads: the Healer rungs
-	    count only the group finder's Healer role, and Incapacitated opens its
-	    line on it. The level is what the Elites Your Level+ rung compares a mob
-	    against, and ns.playerGUID is what tells the player's own casts, deaths
-	    and whisper bids from everybody else's.
-	]]
+	-- The seat every role dropdown reads (Healer rungs count only the group finder's Healer role; Incapacitated opens its line on it). ns.playerGUID tells the player's own casts, deaths and whisper bids from everybody else's.
 	local _, playerClass = UnitClass("player")
 	lines[#lines + 1] = string.format(
 		"player = %s level %s, ns.playerGUID matches = %s",
@@ -804,12 +980,7 @@ function ns:BuildAlertContextReport()
 	lines[#lines + 1] = string.format("IsInInstance() = %s, %s", tostring(inInstance), tostring(instanceType))
 	lines[#lines + 1] = ""
 
-	--[[
-	    The player's current target on the Against ladder, which is the cheapest way
-	    to see which rung a given mob lands on before a section is set to it. A mob
-	    nobody targets is classified off its name plate, so with no plates on
-	    screen it goes unanswered and passes every rung.
-	]]
+	-- The cheapest way to see which rung a mob lands on. A mob nobody targets is classified off its name plate, so with no plates it goes unanswered and passes every rung.
 	if type(C_NamePlate) == "table" and type(C_NamePlate.GetNamePlates) == "function" then
 		lines[#lines + 1] = string.format("Name plates on screen = %d", #C_NamePlate.GetNamePlates())
 	end
@@ -823,12 +994,7 @@ function ns:BuildAlertContextReport()
 			tostring(UnitLevel("target")),
 			tier and ns.TARGET_RUNGS[tier] or "nil (not an enemy, or unanswerable)"
 		)
-		--[[
-		    Who the combat log last saw the target swing at. Your taunt on a mob
-		    already on you is a refresh and stays quiet, a parry on a mob with
-		    nobody on record stays quiet, and your cold opener on a mob on somebody
-		    else stays quiet.
-		]]
+		-- Your taunt on a mob already on you is a refresh, a parry on a mob with nobody on record, and your cold opener on a mob on somebody else: all stay quiet.
 		local holder = "nobody yet"
 		if ns.EnemyWasAlreadyOn(targetGUID, ns.playerGUID) then
 			holder = "you"
@@ -855,14 +1021,11 @@ function ns:BuildAlertContextReport()
 	lines[#lines + 1] = ""
 
 	--[[
-	    Which signal is in force comes first, because it is what a "why did X
-	    count as a tank" report needs: in a raid only the Main Tank assignment
-	    counts and the group finder's TANK role is ignored, outside one the role
-	    is the only signal (Features/Utilities.lua says why). In a raid the
-	    ignored tags are listed too, so a healer still wearing a Tank tag from a
-	    dungeon queue shows up as exactly that rather than as a mystery. Each
-	    carries its class, because Bad Priests only ever warns about a shield on a
-	    tank of a rage class.
+	    Which signal is in force comes first (raid: only the Main Tank assignment
+	    counts and the TANK role is ignored; else the role; Features/Utilities.lua
+	    says why), and in a raid the ignored tags are listed so a healer still
+	    wearing a dungeon-queue Tank tag shows up as that. Each carries its class:
+	    Bad Priests only warns about a shield on a tank of a rage class.
 	]]
 	local inRaid = IsInRaid()
 	local hasRoles = type(UnitGroupRolesAssigned) == "function"
@@ -917,6 +1080,7 @@ function ns:BuildAlertContextReport()
 	AppendSectionLines(lines, profile)
 	AppendArmorContext(lines, profile)
 	AppendSoundContext(lines)
+	AppendPetCheckContext(lines, profile)
 	AppendAbilityContext(lines)
 	AppendPeerPressureContext(lines)
 
@@ -927,15 +1091,7 @@ end
 -- Name Lookups
 --------------------------------------------------------------------------------
 
---[[
-    Every record Control Freak shows by the name this client gives it, for the
-    Localization tab's Game Names report: each ability row, read the way
-    ns.BuildAbilityIndex labels it (the last trigger this client answers for),
-    each class the Tank Deaths tab lists, in both its male and female form,
-    through ns.ClassName, and each spell the options panels' sample lines name
-    (ns.SAMPLE_SPELL_IDS) through ns.SampleSpell. A spell can load late, so its
-    row asks for every trigger and the report polls.
-]]
+-- Records shown by this client's name, for the Localization tab's Game Names report. Class names in both genders (ns.ClassName); a spell can load late, so its row asks for every trigger and the report polls.
 local function AbilityLookup(listName, index, entry)
 	return {
 		constant = string.format("%s[%d] %s %s", listName, index, entry.class, entry.category),
@@ -967,10 +1123,7 @@ local function ClassLookup(class, sex)
 	}
 end
 
---[[
-    ns.SampleSpell answers L["UNKNOWN_SPELL"] for a spell this client cannot
-    name, so that answer is the NIL here: a sample line showing Unknown Spell.
-]]
+-- ns.SampleSpell answers L["UNKNOWN_SPELL"] for a spell this client cannot name, so that answer is the NIL here.
 local function SampleLookup(key, spellId)
 	return {
 		constant = "SAMPLE_SPELL_IDS." .. key,
@@ -982,6 +1135,20 @@ local function SampleLookup(key, spellId)
 				return nil
 			end
 			return name
+		end,
+		request = function()
+			C_Spell.RequestLoadSpellData(spellId)
+		end,
+	}
+end
+
+local function InterruptLookup(spellId)
+	return {
+		constant = "INTERRUPT_SPELLS[" .. spellId .. "]",
+		kind = "spell",
+		id = spellId,
+		lookup = function()
+			return (ns.GetSpellNameAndIcon(spellId))
 		end,
 		request = function()
 			C_Spell.RequestLoadSpellData(spellId)
@@ -1002,16 +1169,23 @@ end
 for _, key in ipairs(SortedKeys(ns.SAMPLE_SPELL_IDS)) do
 	ns.DIAGNOSTIC_NAME_LOOKUPS[#ns.DIAGNOSTIC_NAME_LOOKUPS + 1] = SampleLookup(key, ns.SAMPLE_SPELL_IDS[key])
 end
+-- Only WoW Forever names these; the other folders' tables are there for the shape every folder shares.
+if ns.FLAVOR == "Camelot" then
+	for _, spellId in ipairs(SortedKeys(ns.INTERRUPT_SPELLS or {})) do
+		ns.DIAGNOSTIC_NAME_LOOKUPS[#ns.DIAGNOSTIC_NAME_LOOKUPS + 1] = InterruptLookup(spellId)
+	end
+end
 
 --------------------------------------------------------------------------------
 -- Message Length
 --------------------------------------------------------------------------------
 
 --[[
-    Every line Control Freak can send to chat, with the parts its handler hands
-    over, in order. Alert lines are announced through ns:Alert, whispers through
-    ns:QueueGroupWhisper; both end in ns:BuildAnnounceMessage, which is what this
-    report measures. Tank Deaths' class log is print-only and left out.
+    Alert lines are announced through ns:Alert (WoW Forever's through
+    ns:DeliverAlert) and end in ns:BuildAnnounceMessage, which this measures in
+    the Send Messages In language. Tank Deaths' class log is print-only and left
+    out. Whispers are the player's own words, so each default is measured in
+    every language it can be sent in, through ns.FillWhisper (WHISPER_TOKENS).
 ]]
 local ALERT_FORMATS = {
 	{ "TAUNT_SUCCESS", "player", "spell", "target" },
@@ -1045,19 +1219,21 @@ local ALERT_FORMATS = {
 	{ "TANK_DEATHS_TANK_LINE", "player" },
 	{ "PEER_PRESSURE", "player", "spell" },
 	{ "PEER_PRESSURE_TARGET", "player", "spell", "player" },
-	{ "BAD_PET_WHISPER", "name", "spell", "boss" },
-	{ "BAD_PET_WHISPER_AOE", "name", "spell" },
-	{ "SHIELD_WHISPER", "spell", "name" },
-	{ "PARRY_WHISPER", "boss" },
-	{ "NOVA_WHISPER", "spell" },
 	{ "PARRY_CONFESSION", "confession", "count" },
+	{ "FOREVER_TAUNT_NO_TARGET", "player", "spell" },
+	{ "FOREVER_INTERRUPT", "player", "spell", "target" },
+	{ "FOREVER_INTERRUPT_NO_TARGET", "player", "spell" },
 }
 
---[[
-    A character name is at most twelve letters, and a two-byte letter is the
-    widest a Latin or Cyrillic realm allows, so twelve of them is the longest
-    name a line can carry. No player name is stored anywhere to measure instead.
-]]
+-- Each whisper's tokens and the widest part each one becomes (the pet's AOE {target} is measured as a mob's name).
+local WHISPER_TOKENS = {
+	nova = { name = "name", spell = "spell" },
+	parry = { name = "name", target = "boss" },
+	pet = { name = "name", pet = "name", spell = "spell", target = "boss" },
+	shield = { name = "name", spell = "spell", tank = "name" },
+}
+
+-- Twelve two-byte letters is the longest name a line can carry (a name is at most twelve letters, a Latin or Cyrillic letter at most two bytes); no player name is stored to measure instead.
 local LONGEST_PLAYER_NAME = string.rep("Ж", 12)
 
 local function Longest(values)
@@ -1070,23 +1246,29 @@ local function Longest(values)
 	return best
 end
 
--- The widest value this client gives each kind of part, rendered the way the line will be.
+-- The widest value each kind of part takes, rendered the way the line will be: names from this client, words in the language sent lines go out in.
 local function WidestParts()
 	local spells = {}
 	for _, group in ipairs(ns.ABILITY_GROUPS) do
 		spells[#spells + 1] = ns.RenderAlertPart(ns.SpellPart(group.maxRankId, group.name), false)
 	end
+	-- WoW Forever's interrupt line names the player's interrupt, which no ability row carries.
+	if ns.FLAVOR == "Camelot" then
+		for spellId in pairs(ns.INTERRUPT_SPELLS or {}) do
+			spells[#spells + 1] = ns.RenderAlertPart(ns.SpellPart(spellId), false)
+		end
+	end
 	local bosses = {}
 	for _, boss in ipairs(ns.SAMPLE_BOSSES) do
 		bosses[#bosses + 1] = boss
 	end
-	local seats = { L["INCAPACITATED_ROLE_TANK"], L["INCAPACITATED_ROLE_HEALER"] }
+	local seats = { ns.GetSentString("INCAPACITATED_ROLE_TANK"), ns.GetSentString("INCAPACITATED_ROLE_HEALER") }
 	for _, class in ipairs(ns.DEATH_CLASSES) do
 		seats[#seats + 1] = ns.ClassName(class)
 	end
 	local dispels = {}
 	for _, suffix in pairs(ns.DISPEL_TYPES) do
-		dispels[#dispels + 1] = L["DISPEL_" .. suffix]
+		dispels[#dispels + 1] = ns.GetSentString("DISPEL_" .. suffix)
 	end
 	local boss = Longest(bosses)
 	return {
@@ -1097,12 +1279,12 @@ local function WidestParts()
 		boss = boss,
 		seat = Longest(seats),
 		seconds = string.format(
-			L["INCAPACITATED_SECONDS"],
+			ns.GetSentString("INCAPACITATED_SECONDS"),
 			ns.INCAPACITATED_LONG_THRESHOLDS[#ns.INCAPACITATED_LONG_THRESHOLDS]
 		),
 		dispel = Longest(dispels),
 		elapsed = "99.9",
-		confession = ns.GetParryConfession(ns.db.profile.badParryMonkeys.monkey),
+		confession = ns.RenderAlertPart(ns.GetParryConfession(ns.db.profile.badParryMonkeys.monkey), false),
 		count = 9999,
 	}
 end
@@ -1130,6 +1312,24 @@ function ns:BuildMessageLengthReport()
 			lines[#lines + 1] = string.format("[MISSING] %s: no format in this locale", row[1])
 		end
 	end
+	for _, kind in ipairs(ns.WHISPER_KINDS) do
+		local values = {}
+		for token, part in pairs(WHISPER_TOKENS[kind]) do
+			values[token] = widest[part]
+		end
+		for _, language in ipairs(ns.MESSAGE_LANGUAGES) do
+			local message = ns.FillWhisper(language[kind], values)
+			lines[#lines + 1] = string.format(
+				"[%s] WHISPER %s %s: %d / %d bytes: %s",
+				#message > limit and "OVER" or "OK",
+				kind,
+				language.locale,
+				#message,
+				limit,
+				(message:gsub("|", "||"))
+			)
+		end
+	end
 	return table.concat(lines, "\n")
 end
 
@@ -1138,17 +1338,13 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    One entry per data file, and one report row per entry on the Data tab
-    (Diagnostics/Options-Diagnostics.lua). Each entry's label is the table-name
-    part of its file name, so ns.DataSourceFileName can name the file this
-    client's folder built. The Abilities, Peer Pressure Abilities and Armor
-    Debuffs files list spell ids inside each row, so their sources walk a
-    row's id list and answer once per id, keyed by its rank in that list. The
-    Items file is keyed by item id, one id per row, and the Sample Spells file
-    by name, one spell id per key. dataColumns carries the shipped row's own
-    values beside what the client says. DATA_ROW_NAME is the client's name for
-    the row's first id that resolves, so a NAME that disagrees with it is an id
-    belonging to a different spell, unless the row is marked renamed.
+    One report row per entry on the Data tab (Diagnostics/Options-Diagnostics.lua).
+    The label is the file's table-name part, so ns.DataSourceFileName can name the
+    file this client's folder built. Abilities, Peer Pressure Abilities and Armor
+    Debuffs list spell ids inside each row, so their sources answer once per id,
+    keyed by rank; Items is keyed by item id, Sample Spells by name, Interrupts by
+    spell id. DATA_ROW_NAME is the client's name for the row's first resolving id,
+    so a disagreeing NAME is an id from a different spell unless marked renamed.
 ]]
 local function IdCollector(field)
 	return function(rows)
@@ -1218,11 +1414,7 @@ ns.DIAGNOSTIC_DATA_SOURCES = {
 			},
 		},
 	},
-	--[[
-	    The same row shape as Abilities, so the same columns, less the three
-	    that never vary here (COOLDOWN, CAST, not AOE) and plus shipsOff, which
-	    only these rows carry.
-	]]
+	-- Abilities' shape less the three columns that never vary here (COOLDOWN, CAST, not AOE), plus shipsOff.
 	{
 		label = "Peer-Pressure-Abilities",
 		sources = {
@@ -1266,12 +1458,7 @@ ns.DIAGNOSTIC_DATA_SOURCES = {
 			},
 		},
 	},
-	--[[
-	    Each item prints beside the spell it casts (the item block's own spell
-	    columns), and DATA_SPELL is the spell the row records, so a disagreement
-	    between the two is an item id belonging to some other item. DATA_TRACKED
-	    marks the items whose spell an Abilities row listens for.
-	]]
+	-- DATA_SPELL is the spell the row records, so a disagreement with the item's own spell is an item id belonging to another item. DATA_TRACKED marks items whose spell an Abilities row listens for.
 	{
 		label = "Items",
 		sources = {
@@ -1296,10 +1483,7 @@ ns.DIAGNOSTIC_DATA_SOURCES = {
 			},
 		},
 	},
-	--[[
-	    Keyed by the name each Options/ file asks for, one spell id per key. The
-	    key is the row's whole story, so it is the only shipped column.
-	]]
+	-- Keyed by the name each Options/ file asks for; the key is the row's whole story, so the only shipped column.
 	{
 		label = "Sample-Spells",
 		sources = {
@@ -1317,6 +1501,19 @@ ns.DIAGNOSTIC_DATA_SOURCES = {
 						end,
 					},
 				},
+			},
+		},
+	},
+	-- Only WoW Forever reads these; other folders ship the table for the shared shape, empty on some. The id is the whole story, so no shipped column.
+	{
+		label = "Interrupts",
+		sources = {
+			{
+				table = "INTERRUPT_SPELLS",
+				kind = "spell",
+				rowId = function(spellId)
+					return spellId
+				end,
 			},
 		},
 	},

@@ -1,25 +1,25 @@
 # Control Freak // Test Plan
 
-Control Freak calls out taunts, interrupts, fears, loss of control, tank deaths, classmates' cooldowns and other players' mistakes while the fight is still going. This time we most want you to try the new **Naughty List** tabs, **Bad Mages** and **Bad Parry Monkeys**, and the new **Print (Self Only)** and **Announce** controls on every alert.
+Control Freak calls out taunts, interrupts, fears, loss of control, tank deaths, classmates' cooldowns and other players' mistakes while the fight is still going. This time we most want you to try the new **mini-map menu**, the **whisper editor** with **Send Messages In**, and the first **WoW Forever** build.
 
-**Play on Classic Era, Season of Discovery and TBC Anniversary.** If something looks wrong, tell us the check number and what you saw on [Discord](https://discord.gg/eh8hKq992Q).
+**Play on Classic Era, Season of Discovery, TBC Anniversary and WoW Forever.** If something looks wrong, tell us the check number and what you saw on [Discord](https://discord.gg/eh8hKq992Q).
 
 ## What's New
 
-1. Open Control Freak's settings and walk the new **Monitoring**, **Naughty List** and **Tanking Tools** pages down to a **Tracked Abilities** page, such as the one under **Taunts**: every page opens inside the game's Options window, on TBC Anniversary too.
-2. On Control Freak's main page, untick **Naughty List**: the four switches under it grey out, and ticking it again brings back exactly what was on.
-3. On a warrior, switch **My Successful Taunts**' **Announce** between **Never** and **In a Party** on the **Taunts** page: the **Example:** line moves between your own window and party chat.
-4. Set **My Successful Interrupts** to **In a Party**, then interrupt a casting mob in a dungeon group and again in a raid: the **Interrupt!** line names the spell you stopped, goes to party chat in the dungeon, and only prints for you in the raid.
-5. In a party where someone has the Tank role selected, have a mage cast **Frost Nova**: **AOE Nova!** prints.
-6. In a raid with a Main Tank set, melee a raid boss from the front while someone else tanks it until it parries you: **I'm a naughty parry monkey! (x1)** goes to raid chat, and later lines, at most one every 30 seconds, show the count climbing.
-7. On Classic Era or TBC Anniversary, as a priest, shield a warrior or druid tank who runs Control Freak, has the Tank role selected in a party, and is mid-fight at high health: you get a whisper starting **Naughty Priest!**, and a shield before the pull gets none.
-8. As a warrior in a party with nobody on the Tank role, use **Challenging Shout** away from any mob and **Intimidating Shout** on a mob: each still goes to party chat, whatever it hits.
-9. Hover the mini-map button: Left-Click turns **Monitoring** on and off, Right-Click **Naughty List**, and Shift + Left-Click **Tanking Tools**, and with **Enable Control Freak** unticked the tooltip says nothing fires.
-10. If you played the last release, log in with your old settings: lines you had announcing still announce, and Parries you had on with **Tanking Tools** switched on are now on under **Bad Parry Monkeys**.
+1. Hover the mini-map button and try each **Toggle** in the menu: hovering **Monitoring** or **Naughty List** lists its tabs' switches, and turning **All Alerts** off leaves only a gray note that nothing fires.
+2. Click **Try It** under any alert's **Example**: that line prints in your own window with its sound.
+3. On the **Bad Priests** page, change the **Whisper** text and click **Send Test to Me**: your words arrive as a whisper, a very long text warns **Too long to send**, and **Reset** brings the default back.
+4. Set **Send Messages In** to **Deutsch** and **My Successful Interrupts** to **In a Party**, then interrupt a mob in a dungeon group: the party line goes out in German.
+5. Zone into a dungeon with your pet's taunt (such as **Growl**) on auto-cast: a line reminds you to turn it off.
+6. On WoW Forever, taunt a mob and interrupt a casting mob **in combat**, both in the open world and in a dungeon: **Taunt!** and **Interrupt!** print each time, with no error.
+7. On WoW Forever, check that your pet's **Growl** or **Suffering** prints too, and that **Challenging Shout** in a party goes to party chat.
+8. On WoW Forever, type `/freak`: there's one **WoW Forever** page, and the mini-map menu shows only **Taunts** and **Interrupts**.
+9. If you played the last release, log in with your old settings: everything you had on still works, and on a non-English game the whispers you had on still go out in your game's language.
 
 ## Everything Else
 
-11. Log in with Control Freak as your only add-on: a welcome line prints, no error appears, and every sound in a **Play Sound** picker except **None** plays when you pick it.
-12. While tanking in a party with the Tank role selected, taunt an elite before it hits you (on Season of Discovery, try a rune taunt such as **Hand of Reckoning** or **Tease** too): **Taunt!** prints with a clickable spell, and a resisted taunt sends **Taunt Failed!** to party chat.
-13. Die with the Tank role selected in a party, and again in a raid once you're set as Main Tank: **Tank Down!** prints with a sound each time.
-14. Type `/freak`, then Shift + Middle-Click the mini-map button: each opens Control Freak inside the game's Options window, and in combat each refuses with a message instead.
+10. Log in with Control Freak as your only add-on: a welcome line prints, no error appears, and every sound in a **Play Sound** picker except **None** plays when you pick it.
+11. While tanking in a party with the Tank role selected, taunt an elite before it hits you (on Season of Discovery, try a rune taunt such as **Hand of Reckoning** or **Tease** too): **Taunt!** prints with a clickable spell, and a resisted taunt sends **Taunt Failed!** to party chat.
+12. Die with the Tank role selected in a party, and again in a raid once you're set as Main Tank: **Tank Down!** prints with a sound each time.
+13. In a party where someone has the Tank role selected, have a mage cast **Frost Nova**: **AOE Nova!** prints.
+14. Type `/freak`, then click **Control Freak Options** in the mini-map menu: each opens Control Freak inside the game's Options window, and in combat each refuses with a message instead.

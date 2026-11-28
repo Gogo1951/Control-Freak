@@ -61,21 +61,24 @@ Data/Vanilla/Peer-Pressure-Abilities-Vanilla.lua
 Data/Vanilla/Armor-Debuffs-Vanilla.lua
 Data/Vanilla/Items-Vanilla.lua
 Data/Vanilla/Sample-Spells-Vanilla.lua
+Data/Vanilla/Interrupts-Vanilla.lua
 Data/Discovery/Abilities-Discovery.lua
 Data/Discovery/Peer-Pressure-Abilities-Discovery.lua
 Data/Discovery/Armor-Debuffs-Discovery.lua
 Data/Discovery/Items-Discovery.lua
 Data/Discovery/Sample-Spells-Discovery.lua
+Data/Discovery/Interrupts-Discovery.lua
+Data/Message-Languages.lua
 Data/Default-Settings.lua
 
 # Control Freak
 Features/Core.lua
 Features/Utilities.lua
+Features/Announcements.lua
 Features/Ability-Index.lua
 Features/Alert-Gates.lua
 Features/Enemy-Tier.lua
 Features/Enemy-Target.lua
-Features/Announcements.lua
 Features/Whisper-Election.lua
 Features/Combat-Log.lua
 Features/Taunts.lua
@@ -90,6 +93,8 @@ Features/Bad-Parry-Monkeys.lua
 Features/Bad-Pets.lua
 Features/Bad-Priests.lua
 Features/Peer-Pressure.lua
+Features/Menu-Kit.lua
+Features/Minimap-Menu.lua
 Features/Minimap-Button.lua
 
 # Diagnostics
@@ -103,6 +108,7 @@ Diagnostics/Localization-Reports.lua
 Diagnostics/Report-Runner.lua
 
 # Options
+Options/Options-Kit.lua
 Options/Options-Utilities.lua
 Options/Options-Feature-Scope.lua
 Options/Options-Alert-Section.lua

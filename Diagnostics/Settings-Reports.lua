@@ -1,4 +1,6 @@
-local _, ns = ...
+local ADDON_NAME, ns = ...
+
+-- luacheck: read globals UISpecialFrames
 
 local GetClientHeader = ns.GetDiagnosticClientHeader
 
@@ -7,12 +9,26 @@ local GetClientHeader = ns.GetDiagnosticClientHeader
 --------------------------------------------------------------------------------
 
 --[[
-    Answers "the mini-map button is gone / off-screen" reports: screen size, UI
-    scale, and the button's saved placement. Read through LibDBIcon rather than
-    created, so the report never brings a button into existence. Control Freak
-    is the Simple model, so the button's state lives on the profile, and
-    LibDBIcon knows it by the brand name rather than the folder name.
+    Answers "the mini-map button is gone / off-screen" and "hovering the button
+    shows nothing" reports: screen size, UI scale, the button's saved placement,
+    and whether its menu loaded and is wired to the button. Read through
+    LibDBIcon rather than created, so the report never brings a button into
+    existence. Control Freak is the Simple model, so the button's state lives on
+    the profile, and LibDBIcon knows it by the brand name rather than the folder
+    name.
 ]]
+
+-- True when Escape's list of frames to close holds the menu (Features/Minimap-Menu.lua).
+local function MenuClosesOnEscape()
+	local menuName = ADDON_NAME .. "Menu"
+	for _, name in ipairs(type(UISpecialFrames) == "table" and UISpecialFrames or {}) do
+		if name == menuName then
+			return true
+		end
+	end
+	return false
+end
+
 function ns:BuildDisplayContextReport()
 	local lines = { GetClientHeader(), "" }
 
@@ -28,7 +44,11 @@ function ns:BuildDisplayContextReport()
 	lines[#lines + 1] = string.format("Data broker object: %s", ns.LDBObject and "present" or "MISSING")
 	lines[#lines + 1] = string.format("Minimap button created: %s", button and "yes" or "no")
 	if button then
-		lines[#lines + 1] = string.format("Minimap button shown: %s", tostring(button:IsShown()))
+		lines[#lines + 1] = string.format(
+			"Minimap button shown: %s, visible: %s",
+			tostring(button:IsShown() and true or false),
+			tostring(button:IsVisible() and true or false)
+		)
 	end
 
 	local minimap = ns.db and ns.db.profile.minimap
@@ -38,6 +58,33 @@ function ns:BuildDisplayContextReport()
 	else
 		lines[#lines + 1] = "Minimap saved position: (none yet)"
 	end
+
+	--[[
+	    The menu opens from the data object's OnEnter through ns.ShowMenu, and
+	    every click goes to ns.HandleMenuClick; its rows read the profile, so
+	    nothing draws until the database is open. A TOC missing the menu's files
+	    leaves both nil and the hover does nothing.
+	]]
+	local broker = ns.LDBObject
+	lines[#lines + 1] = ""
+	lines[#lines + 1] = string.format(
+		"Menu loaded: %s, database open: %s",
+		type(ns.ShowMenu) == "function" and "yes" or "MISSING",
+		ns.db and "yes" or "no"
+	)
+	lines[#lines + 1] = string.format(
+		"Button hover opens menu: %s, click runs menu clicks: %s",
+		tostring(type(broker) == "table" and type(broker.OnEnter) == "function"),
+		tostring(
+			type(broker) == "table" and type(broker.OnClick) == "function" and type(ns.HandleMenuClick) == "function"
+		)
+	)
+	lines[#lines + 1] = string.format(
+		"Menu open now: %s, closes on Escape: %s",
+		tostring(type(ns.IsMenuShown) == "function" and ns.IsMenuShown() or false),
+		tostring(MenuClosesOnEscape())
+	)
+	lines[#lines + 1] = string.format("Feature blocks: %d", #(ns.FEATURES or {}))
 
 	--[[
 	    Where a dragged position lives, link by link: LibDBIcon's drag handler
@@ -117,11 +164,12 @@ local function DumpTable(value, indent, depth, lines)
 end
 
 --[[
-    Dumps the single AceDB-managed table (profiles and profileKeys; nothing
-    reads ns.db.global or ns.db.char, so neither is ever written) so a player
-    can paste their exact configuration: every setting in each profile,
-    every ability row ticked or unticked against its data and every taunt-kind
-    pick included, since the player builds both by hand.
+    Dumps the single AceDB-managed table (profiles, profileKeys and the
+    account's messageLanguageMigrated stamp; nothing reads ns.db.global or
+    ns.db.char, so neither is ever written) so a player can paste their exact
+    configuration: every setting in each profile, every ability row ticked or
+    unticked against its data and every taunt-kind pick included, since the
+    player builds both by hand.
 ]]
 function ns:BuildSavedVariablesReport()
 	local lines = { GetClientHeader(), "", ns.SAVED_VARIABLES_NAME .. " = {" }

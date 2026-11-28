@@ -50,7 +50,7 @@ ns.SAMPLE_SPELL_IDS = {
 How We Got the Data
 
 Last Validated
-	2026-10-28, Season of Discovery 1.15.9.70576
+	2026-11-27, wago.tools, Season of Discovery 1.15.9.70576
 
 Notes
 	- The spells the options panel's Example lines name, one per line that needs a spell, so the client supplies each name in the player's own language.

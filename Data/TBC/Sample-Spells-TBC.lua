@@ -42,7 +42,7 @@ ns.SAMPLE_SPELL_IDS = {
 How We Got the Data
 
 Last Validated
-	2026-10-28, TBC Anniversary 2.5.6.70577
+	2026-11-27, wago.tools, TBC Anniversary 2.5.6.70577
 
 Notes
 	- The spells the options panel's Example lines name, one per line that needs a spell, so the client supplies each name in the player's own language.

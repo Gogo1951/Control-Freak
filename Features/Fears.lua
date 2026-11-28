@@ -16,11 +16,7 @@ function ns:HandleFear(
 	local sourcePart = ns.PlayerPart(sourceName, sourceGUID)
 	local spellPart = ns.SpellPart(spellId, spellName)
 
-	--[[
-	    The section draws no target filter (noTarget in Options-Fears.lua), so the
-	    gate reads neither argument today. They are still passed the way the event
-	    carries them: an AOE fear has no single target, a landed one does.
-	]]
+	-- No target filter (noTarget in Options-Fears.lua); the arguments are still passed as the event carries them.
 	if ability.isAoe then
 		ns:Alert(settings, "FEAR_AOE", { sourcePart, spellPart }, sourceFlags, nil, nil)
 		return

@@ -31,9 +31,11 @@ L["ENABLE_MINIMAP_BUTTON_DESC"] = "在你的小地图上显示 Control Freak 按
 
 L["OPTIONS_MASTER_SWITCH_HEADER"] = "总开关"
 L["OPTIONS_FEATURES_HEADER"] = "功能"
--- The Features block's group switches and their tooltip, whose %s is the group's own name, then each group's page summary. Its other switches read each tab's own name (TAB_*).
+-- Each group's name, its switch's caption (on the root panel's Features and its own page), and that switch's tooltip, whose %s is the group's own name, then each group's page summary. The group page's other switches read each tab's own name (TAB_*).
 L["OPTIONS_MONITORING_LABEL"] = "监视"
 L["OPTIONS_NAUGHTY_LIST_LABEL"] = "捣蛋名单"
+L["OPTIONS_ENABLE_MONITORING"] = "启用监视"
+L["OPTIONS_ENABLE_NAUGHTY_LIST"] = "启用捣蛋名单"
 L["OPTIONS_GROUP_ENABLE_DESC"] =
 	'一次性关闭或重新开启"%s"下的所有功能。每项功能都保留各自的开关，重新开启后会恢复到原来的状态。'
 L["OPTIONS_MONITORING_SUMMARY"] =
@@ -86,27 +88,24 @@ L["OPTIONS_VERSION"] = "版本 %s"
 -- Mini-map Button
 --------------------------------------------------------------------------------
 
---[[
-    "Enabled" and "Disabled" rather than the shorter pair, matching the other
-    add-ons in the family.
-]]
-L["STATE_ON"] = "已启用"
-L["STATE_OFF"] = "已禁用"
-L["LEFT_CLICK"] = "左键点击"
-L["RIGHT_CLICK"] = "右键点击"
-L["MINIMAP_SHIFT_LEFT_CLICK"] = "Shift + 左键点击"
-L["SHIFT_MIDDLE_CLICK"] = "Shift + 中键点击"
-L["ACTION_TOGGLE"] = "切换"
-L["MINIMAP_OPTIONS"] = "Control Freak 选项"
+-- The menu kit's words (Features/Menu-Kit.lua), under the same keys in every add-on that draws one.
+L["MENU_ON"] = "开启"
+L["MENU_OFF"] = "关闭"
+L["MENU_TOGGLE"] = "切换"
+L["MENU_MORE"] = "还有%d件"
+L["MENU_MORE_FEATURES"] = "更多功能"
+L["MENU_FEATURE_COUNT_ON"] = "%d 项开启"
+L["MENU_FEATURE_COUNT_OFF"] = "%d 项关闭"
+L["MENU_OPTIONS"] = "Control Freak 选项"
 --[[
     Each block's summary names everything its switch reaches, to show a player
     what there is to turn on. TRANSLATORS: keep each to two lines in the
-    tooltip. TANKING_TOOLS_MINIMAP_SUMMARY, the third, sits with its tab below.
+    menu. TANKING_TOOLS_MINIMAP_SUMMARY, the third, sits with its tab below.
 ]]
 L["MONITORING_MINIMAP_SUMMARY"] = "嘲讽、打断、恐惧、失控、坦克死亡和同伴压力。"
 L["NAUGHTY_LIST_MINIMAP_SUMMARY"] =
 	"冰霜新星、招架猴、开着嘲讽的宠物，以及套在怒气坦克身上的护盾。"
--- Replaces the three blocks while All Alerts is off, since none of their clicks would do anything.
+-- The gray note under All Alerts in the menu while it's off, in place of the blocks it silences.
 L["MINIMAP_ALL_ALERTS_OFF"] = '"所有提示"已关闭，因此什么都不会触发。'
 
 --------------------------------------------------------------------------------
@@ -192,7 +191,13 @@ L["ALERT_SECTION_ENABLE_DESC"] = "打开或关闭这条提示。"
 L["ALERT_SOUND"] = "播放声音"
 L["ALERT_SOUND_DESC"] = "这条提示触发时播放一个声音。"
 L["ALERT_SOUND_FILE_DESC"] = "选择这条提示播放的声音。选中时会立即播放。"
-L["ALERT_SOUND_PREVIEW_DESC"] = "立即播放这个声音，无论声音是否已打开。"
+-- The button under every alert's Example: prints that line to the player alone and plays its sound.
+L["TRY_IT"] = "试一试"
+L["TRY_IT_DESCRIPTION"] =
+	"把这条提示的文字显示在你自己的聊天窗口并播放它的声音，就像在战斗中一样。其他人看不到。"
+L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] = "立即播放这个声音，无论声音是否已打开。"
+-- The button on a Reset row, under a text box the player can edit.
+L["OPTIONS_RESET"] = "重置"
 L["SOUND_NONE"] = "无"
 
 --[[
@@ -256,7 +261,7 @@ L["COOLDOWN_MINUTES"] = "冷却 %d 分钟"
 --------------------------------------------------------------------------------
 
 --[[
-    Only the "Example:" frame is written here. The line inside it is rendered
+    Only the "Example" label is written here. The line under it is rendered
     from the real message format below, so a reworded alert cannot leave a
     hand-copied example quoting the old text. The player's own name is the
     character they are on; SAMPLE_PLAYER stands in only until the client knows
@@ -264,7 +269,7 @@ L["COOLDOWN_MINUTES"] = "冷却 %d 分钟"
     every locale. The pet's is translatable because it sits inside a sentence
     whose grammar a locale may want to agree with.
 ]]
-L["SAMPLE_EXAMPLE"] = "示例：%s"
+L["SAMPLE_EXAMPLE"] = "示例"
 L["SAMPLE_PLAYER"] = "Gogo"
 L["SAMPLE_PET"] = "旺财"
 
@@ -351,6 +356,42 @@ L["INTERRUPTS_ALERT_DESC"] = "一次在半途被打停的施法。会说明是�
 L["INTERRUPTS_ALERT_ENABLE"] = "启用成功打断提示，针对"
 L["INTERRUPTS_ALERT_MINE"] = "我的成功打断"
 L["INTERRUPTS_ALERT_OTHERS"] = "他人的成功打断"
+
+--------------------------------------------------------------------------------
+-- WoW Forever
+--------------------------------------------------------------------------------
+
+--[[
+    WoW Forever's own page, which stands in for every feature page above on
+    that client. FOREVER_DESCRIPTION replaces OPTIONS_DESCRIPTION on its
+    General panel. In FOREVER_FEATURE_OFF, %s is the feature's tab name (Taunts
+    or Interrupts), then the General panel's title. The section headers and the
+    My AOE Taunts and My Successful Interrupts rows reuse the Classic strings
+    above.
+]]
+L["FOREVER_DESCRIPTION"] =
+	"播报你自己的嘲讽和打断。WoW Forever 对插件隐藏了战斗的其余部分，所以这就是 Control Freak 在这里能看到的全部。"
+L["TAB_FOREVER"] = "WoW Forever"
+L["FOREVER_SUMMARY"] =
+	"WoW Forever 对插件隐藏了大部分战斗，所以 Control Freak 在这里只报告你自己的嘲讽和打断。它无法判断嘲讽是否生效，也看不到其他任何人的施法。"
+L["FOREVER_FEATURE_OFF"] = '%s已在"%s"页面关闭。'
+L["FOREVER_MINE_DESC"] = "你自己的施法，不包括你宠物的。"
+
+L["FOREVER_TAUNTS_DESC"] =
+	"你自己的嘲讽，以及你对其使用的怪物。WoW Forever 不会告诉插件嘲讽是否生效，所以你每次施放都会报告。"
+L["FOREVER_TAUNTS_ENABLE"] = "启用嘲讽提示"
+L["FOREVER_TAUNTS_MINE"] = "我的嘲讽"
+L["FOREVER_TAUNTS_PET"] = "我的宠物的嘲讽"
+L["FOREVER_TAUNTS_PET_DESC"] = "你宠物的施法：猎人宠物的低吼、虚空行者的受难。"
+L["FOREVER_AOE_DESC"] =
+	"一次抓住周围所有目标的嘲讽，而不是只针对一个目标。每次施放都会报告。"
+
+L["FOREVER_INTERRUPTS_DESC"] =
+	"你在半途打停的一次施法。WoW Forever 隐藏了被打断的是哪个法术，所以这条提示只会说出你的打断技能和怪物。"
+L["FOREVER_INTERRUPTS_ENABLE"] = "启用成功打断提示"
+
+L["FOREVER_TAUNTS_MINIMAP_SUMMARY"] = "你自己的嘲讽、你宠物的嘲讽和群体嘲讽。"
+L["FOREVER_INTERRUPTS_MINIMAP_SUMMARY"] = "你自己的打断。"
 
 --------------------------------------------------------------------------------
 -- Fears
@@ -569,6 +610,12 @@ L["BAD_PETS_ALERT_DESC"] =
 L["BAD_PETS_ALERT_ENABLE"] = "启用宠物嘲讽提示，针对"
 L["BAD_PETS_ALERT_MINE"] = "我的宠物嘲讽"
 L["BAD_PETS_ALERT_OTHERS"] = "他人的宠物嘲讽"
+-- Check My Pet When I Enter a Dungeon, on the Bad Pets tab and the WoW Forever page.
+L["PET_CHECK"] = "进入地下城时检查我的宠物"
+L["PET_CHECK_DESCRIPTION"] =
+	"当你带着嘲讽处于自动施放的宠物进入地下城或团队副本时，向你显示一条提醒。其他人看不到。"
+-- Printed to the player alone. TRANSLATORS: %s is the pet's name, then the taunt's spell link.
+L["PET_CHECK_LINE"] = "你的宠物 %s 的 %s 处于自动施放。在宠物动作条上右键点击它即可关闭。"
 L["BAD_PETS_WHISPER_ENABLE"] = "密语宠物主人"
 L["BAD_PETS_WHISPER_ENABLE_DESC"] =
 	"给宠物主人发一条密语，说明怎么关闭自动施放。即使你队伍里有好几个人在用 Control Freak，也只会发出一条。"
@@ -616,10 +663,10 @@ L["BAD_PRIESTS_COOLDOWN_DESC"] =
     The tab's summary says it ships off and where its two tools live, since
     each tool is a page of its own and the tab page holds only the switch.
 
-    The mini-map tooltip carries its own shorter one, because the button's
-    Shift + Left-Click toggles this tab and the tooltip has to say what it is
-    turning on. TRANSLATORS: it lists the two section headers below in your
-    own words for them; keep it to two lines in the tooltip.
+    The mini-map menu carries its own shorter one, under the Tanking Tools
+    title, to say what its Toggle turns on. TRANSLATORS: it lists the two
+    section headers below in your own words for them; keep it to two lines in
+    the menu.
 ]]
 L["TANKING_TOOLS_SUMMARY"] =
 	"仍处于测试阶段，因此默认关闭。开场落空和护甲削弱在坦克工具下各有自己的页面。"
@@ -653,8 +700,49 @@ L["TANKING_TOOLS_ARMOR_RECKLESSNESS"] = "包含鲁莽诅咒"
 L["TANKING_TOOLS_ARMOR_RECKLESSNESS_DESC"] = "上报前等待鲁莽诅咒。队伍中没有术士时忽略此项。"
 
 --------------------------------------------------------------------------------
+-- Whisper Messages
+--------------------------------------------------------------------------------
+
+--[[
+    The composer under each whisper switch: the language whispers and
+    announced lines go out in, the box, the tokens line, the Too Long line and
+    the test button. The whispers' own default texts, and a copy of every
+    announced line, live in Data/Message-Languages.lua, one per language, since
+    a player may send in a language other than their game's.
+
+    TRANSLATORS: each MESSAGE_TOKEN_ string says what one {word} becomes. The
+    tokens line prints it right after the token ("{spell} the nova"), so keep
+    it a short noun phrase.
+]]
+L["MESSAGE_LANGUAGE"] = "消息语言"
+L["MESSAGE_LANGUAGE_DESCRIPTION"] =
+	"其他玩家看到的语言：Control Freak 发送的每条密语，以及它向你的小队或团队通报的每一行。你自己的聊天窗口仍是游戏语言，链接里的法术名称来自你的游戏，所以保持原样。"
+L["MESSAGE_CAPTION"] = "密语"
+L["MESSAGE_CAPTION_DESCRIPTION"] = "密语的内容。留空则不发送。"
+L["MESSAGE_SIGN_DESCRIPTION"] =
+	"附加在 Control Freak 发送的每条消息后，让对方知道消息来自哪里。它不在输入框里，所以无法删除。"
+L["MESSAGE_RESET_DESCRIPTION"] = "恢复此语言的默认文本。"
+L["MESSAGE_TOKENS"] = "占位符："
+L["MESSAGE_TOKEN_NOVA_NAME"] = "法师的名字"
+L["MESSAGE_TOKEN_NOVA_SPELL"] = "冰霜新星"
+L["MESSAGE_TOKEN_PARRY_NAME"] = "肇事者的名字"
+L["MESSAGE_TOKEN_PARRY_TARGET"] = "他站在其面前的怪物"
+L["MESSAGE_TOKEN_PET_NAME"] = "主人的名字"
+L["MESSAGE_TOKEN_PET_PET"] = "宠物的名字"
+L["MESSAGE_TOKEN_PET_SPELL"] = "技能"
+L["MESSAGE_TOKEN_PET_TARGET"] = "被击中的怪物，或周围的所有敌人"
+L["MESSAGE_TOKEN_SHIELD_NAME"] = "施法者的名字"
+L["MESSAGE_TOKEN_SHIELD_SPELL"] = "护盾"
+L["MESSAGE_TOKEN_SHIELD_TANK"] = "被套上护盾的坦克"
+L["MESSAGE_TOO_LONG"] = "太长，无法发送：将改为发送默认文本，你输入的内容会保留。"
+L["MESSAGE_SEND_TEST"] = "发送测试给我"
+L["MESSAGE_SEND_TEST_DESCRIPTION"] = "把这条消息密语给你自己，让你看到对方将看到的样子。"
+
+--------------------------------------------------------------------------------
 -- Message Formats
 --------------------------------------------------------------------------------
+
+-- The lines other players read are copied, with the words they carry, into Data/Message-Languages.lua's sent tables, in every language: a change here goes there too.
 
 --[[
     UNKNOWN_SOURCE opens a sentence ("Someone used..."). UNKNOWN_CASTER finishes
@@ -684,6 +772,16 @@ L["TAUNT_RESISTED"] = "嘲讽失败！%s 使用 %s，目标 %s，被抵抗。"
 L["TAUNT_IMMUNE"] = "嘲讽失败！%s 免疫：%s 使用了 %s。"
 L["TAUNT_FAILED"] = "嘲讽失败！%s 使用 %s，目标 %s，未生效。"
 L["INTERRUPT"] = "打断！%s 使用 %s，目标 %s，打断了 %s。"
+--[[
+    WoW Forever's lines. The game hides which spell an interrupt stopped, so
+    "a cast" stands where INTERRUPT names it. The _NO_TARGET pair is for a mob
+    whose name the game hid; those print to the player alone.
+
+    TRANSLATORS: %s is, in order: player, spell, [mob].
+]]
+L["FOREVER_TAUNT_NO_TARGET"] = "嘲讽！%s 使用 %s。"
+L["FOREVER_INTERRUPT"] = "打断！%s 使用 %s，目标 %s，打断了一次施法。"
+L["FOREVER_INTERRUPT_NO_TARGET"] = "打断！%s 使用 %s，打断了一次施法。"
 
 L["FEAR_SUCCESS"] = "恐惧！%s 使用 %s，目标 %s。"
 L["FEAR_AOE"] = "群体恐惧！%s 使用 %s。"
@@ -767,32 +865,22 @@ L["TANK_DEATHS_TANK_LINE"] = "坦克倒了！%s 死亡。"
 L["TANK_DEATHS_CLASS_LINE"] = "%s倒了！%s 死亡。"
 
 --[[
-    Kept short on purpose: they render with a real spell link and two real names
+    Kept short on purpose: it renders with a real spell link and two real names
     inside the 255 byte chat limit, and the widest locale runs close to twice the
     English.
 
-    The WARNING carries no explanation and the WHISPER carries all of it. The
-    warning fires mid-pull in front of a tank who already knows what a shield
-    does; the whisper goes to the healer who does not, and is read after the
-    fact. The tab description explains it at length for whoever wants it.
+    It carries no explanation and the shield whisper (its defaults live in
+    Data/Message-Languages.lua) carries all of it. The warning fires mid-pull
+    in front of a tank who already knows what a shield does; the whisper goes
+    to the healer who does not, and is read after the fact. The tab
+    description explains it at length for whoever wants it.
 ]]
 L["SHIELD_WARNING"] = "有害护盾！%s 使用 %s，目标 %s。"
-L["SHIELD_WHISPER"] =
-	"捣蛋牧师！请尽量别把 %s 套在 %s 身上。这个技能会让坦克无法获得怒气。"
 
 L["BAD_PET"] = "捣蛋宠物！%s 的宠物 %s 使用 %s，目标 %s。"
 L["BAD_PET_AOE"] = "捣蛋宠物！%s 的宠物 %s 使用 %s。"
 L["BAD_PET_UNKNOWN_OWNER"] = "捣蛋宠物！%s 使用 %s，目标 %s。"
 L["BAD_PET_UNKNOWN_OWNER_AOE"] = "捣蛋宠物！%s 使用 %s。"
---[[
-    Kept short on purpose. They render with a spell link and up to two names
-    inside a 255 byte chat limit, and the widest locale runs close to twice the
-    English.
-]]
-L["BAD_PET_WHISPER"] =
-	"捣蛋宠物！你的宠物 %s 使用了 %s，目标 %s。右键点击该技能即可关闭自动施放。"
-L["BAD_PET_WHISPER_AOE"] =
-	"捣蛋宠物！你的宠物 %s 使用了 %s。右键点击该技能即可关闭自动施放。"
 
 L["COLD_OPENER_MISS"] = "小心！%s 使用 %s，对 %s 未命中。"
 L["COLD_OPENER_DODGE"] = "小心！%s 使用 %s，被 %s 躲闪。"
@@ -804,20 +892,11 @@ L["COLD_OPENER_RESIST"] = "小心！%s 使用 %s，被 %s 抵抗。"
 L["ARMOR_REPORT"] = "护甲已削弱！%s 用了 %s 秒变得脆弱。"
 
 L["PARRY_WARNING"] = "招架加速！%s 正站在 %s 的正面。"
-L["PARRY_WHISPER"] =
-	"捣蛋招架猴！请站到 %s 背后；每次招架都会让首领攻击得更快，让坦克承受更多伤害。"
 -- Parry Monkey's line. TRANSLATORS: %s is the player's own message, %d the count since joining the raid group.
 L["PARRY_CONFESSION"] = "%s (x%d)"
 
 L["NOVA"] = "新星！%s 使用 %s，目标 %s。"
 L["NOVA_AOE"] = "群体新星！%s 使用 %s。"
---[[
-    Every whisper opens on "Naughty" and the culprit it is addressed to, the
-    Naughty List's own word, where the line the group sees opens on the news.
-    TRANSLATORS: %s is the spell.
-]]
-L["NOVA_WHISPER"] =
-	"捣蛋法师！你的 %s 把怪物冻在了坦克够不着的地方。请把它留到紧急时刻再用。"
 
 --[[
     Opens on a bang naming the news, like every other alert line.

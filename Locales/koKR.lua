@@ -31,9 +31,11 @@ L["ENABLE_MINIMAP_BUTTON_DESC"] = "미니맵에 Control Freak 버튼을 표시�
 
 L["OPTIONS_MASTER_SWITCH_HEADER"] = "전체 스위치"
 L["OPTIONS_FEATURES_HEADER"] = "기능"
--- The Features block's group switches and their tooltip, whose %s is the group's own name, then each group's page summary. Its other switches read each tab's own name (TAB_*).
+-- Each group's name, its switch's caption (on the root panel's Features and its own page), and that switch's tooltip, whose %s is the group's own name, then each group's page summary. The group page's other switches read each tab's own name (TAB_*).
 L["OPTIONS_MONITORING_LABEL"] = "감시"
 L["OPTIONS_NAUGHTY_LIST_LABEL"] = "말썽쟁이 명단"
+L["OPTIONS_ENABLE_MONITORING"] = "감시 사용"
+L["OPTIONS_ENABLE_NAUGHTY_LIST"] = "말썽쟁이 명단 사용"
 L["OPTIONS_GROUP_ENABLE_DESC"] =
 	"%s 아래의 모든 기능을 한 번에 끄거나 다시 켭니다. 각 기능은 자기 스위치를 그대로 유지하므로, 이 스위치를 다시 켜면 이전 상태 그대로 돌아옵니다."
 L["OPTIONS_MONITORING_SUMMARY"] =
@@ -87,27 +89,24 @@ L["OPTIONS_VERSION"] = "버전 %s"
 -- Mini-map Button
 --------------------------------------------------------------------------------
 
---[[
-    "Enabled" and "Disabled" rather than the shorter pair, matching the other
-    add-ons in the family.
-]]
-L["STATE_ON"] = "활성화됨"
-L["STATE_OFF"] = "비활성화됨"
-L["LEFT_CLICK"] = "좌클릭"
-L["RIGHT_CLICK"] = "우클릭"
-L["MINIMAP_SHIFT_LEFT_CLICK"] = "Shift + 좌클릭"
-L["SHIFT_MIDDLE_CLICK"] = "Shift + 가운데 클릭"
-L["ACTION_TOGGLE"] = "전환"
-L["MINIMAP_OPTIONS"] = "Control Freak 설정"
+-- The menu kit's words (Features/Menu-Kit.lua), under the same keys in every add-on that draws one.
+L["MENU_ON"] = "켜짐"
+L["MENU_OFF"] = "꺼짐"
+L["MENU_TOGGLE"] = "전환"
+L["MENU_MORE"] = "외 %d개"
+L["MENU_MORE_FEATURES"] = "추가 기능"
+L["MENU_FEATURE_COUNT_ON"] = "%d개 켜짐"
+L["MENU_FEATURE_COUNT_OFF"] = "%d개 꺼짐"
+L["MENU_OPTIONS"] = "Control Freak 설정"
 --[[
     Each block's summary names everything its switch reaches, to show a player
     what there is to turn on. TRANSLATORS: keep each to two lines in the
-    tooltip. TANKING_TOOLS_MINIMAP_SUMMARY, the third, sits with its tab below.
+    menu. TANKING_TOOLS_MINIMAP_SUMMARY, the third, sits with its tab below.
 ]]
 L["MONITORING_MINIMAP_SUMMARY"] = "도발, 차단, 공포, 행동 불가, 탱커 사망, 또래 압력."
 L["NAUGHTY_LIST_MINIMAP_SUMMARY"] =
 	"얼음 회오리, 무기 막기 원숭이, 도발을 켜 둔 소환수, 분노 탱커에게 씌운 보호막."
--- Replaces the three blocks while All Alerts is off, since none of their clicks would do anything.
+-- The gray note under All Alerts in the menu while it's off, in place of the blocks it silences.
 L["MINIMAP_ALL_ALERTS_OFF"] = "'모든 알림'이 꺼져 있어서 아무것도 알리지 않습니다."
 
 --------------------------------------------------------------------------------
@@ -195,7 +194,14 @@ L["ALERT_SECTION_ENABLE_DESC"] = "이 알림을 켜거나 끕니다."
 L["ALERT_SOUND"] = "소리 재생"
 L["ALERT_SOUND_DESC"] = "이 알림이 발생할 때 소리를 재생합니다."
 L["ALERT_SOUND_FILE_DESC"] = "이 알림이 재생할 소리를 고릅니다. 고르면 바로 재생됩니다."
-L["ALERT_SOUND_PREVIEW_DESC"] = "소리 재생을 켰는지와 상관없이 지금 이 소리를 재생합니다."
+-- The button under every alert's Example: prints that line to the player alone and plays its sound.
+L["TRY_IT"] = "시험해 보기"
+L["TRY_IT_DESCRIPTION"] =
+	"이 알림의 문구를 내 채팅창에 출력하고 소리를 재생해, 전투 중에 보이는 그대로 보여 줍니다. 다른 사람에게는 보이지 않습니다."
+L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] =
+	"소리 재생을 켰는지와 상관없이 지금 이 소리를 재생합니다."
+-- The button on a Reset row, under a text box the player can edit.
+L["OPTIONS_RESET"] = "초기화"
 L["SOUND_NONE"] = "없음"
 
 --[[
@@ -259,7 +265,7 @@ L["COOLDOWN_MINUTES"] = "%d분 대기시간"
 --------------------------------------------------------------------------------
 
 --[[
-    Only the "Example:" frame is written here. The line inside it is rendered
+    Only the "Example" label is written here. The line under it is rendered
     from the real message format below, so a reworded alert cannot leave a
     hand-copied example quoting the old text. The player's own name is the
     character they are on; SAMPLE_PLAYER stands in only until the client knows
@@ -267,7 +273,7 @@ L["COOLDOWN_MINUTES"] = "%d분 대기시간"
     every locale. The pet's is translatable because it sits inside a sentence
     whose grammar a locale may want to agree with.
 ]]
-L["SAMPLE_EXAMPLE"] = "예시: %s"
+L["SAMPLE_EXAMPLE"] = "예시"
 L["SAMPLE_PLAYER"] = "Gogo"
 L["SAMPLE_PET"] = "멍멍이"
 
@@ -356,6 +362,43 @@ L["INTERRUPTS_ALERT_DESC"] =
 L["INTERRUPTS_ALERT_ENABLE"] = "차단 성공 알림 사용, 대상:"
 L["INTERRUPTS_ALERT_MINE"] = "내 차단 성공"
 L["INTERRUPTS_ALERT_OTHERS"] = "다른 사람의 차단 성공"
+
+--------------------------------------------------------------------------------
+-- WoW Forever
+--------------------------------------------------------------------------------
+
+--[[
+    WoW Forever's own page, which stands in for every feature page above on
+    that client. FOREVER_DESCRIPTION replaces OPTIONS_DESCRIPTION on its
+    General panel. In FOREVER_FEATURE_OFF, %s is the feature's tab name (Taunts
+    or Interrupts), then the General panel's title. The section headers and the
+    My AOE Taunts and My Successful Interrupts rows reuse the Classic strings
+    above.
+]]
+L["FOREVER_DESCRIPTION"] =
+	"내 도발과 차단을 알려 주는 전투 알림 애드온입니다. WoW Forever는 전투의 나머지를 애드온에 보여 주지 않으므로, 여기서 Control Freak이 볼 수 있는 것은 이것뿐입니다."
+L["TAB_FOREVER"] = "WoW Forever"
+L["FOREVER_SUMMARY"] =
+	"WoW Forever는 전투 대부분을 애드온에 보여 주지 않으므로, 여기서 Control Freak은 내 도발과 차단만 알립니다. 도발이 성공했는지 알 수 없고, 다른 사람의 시전도 볼 수 없습니다."
+L["FOREVER_FEATURE_OFF"] = "%s: '%s' 페이지에서 꺼져 있습니다."
+L["FOREVER_MINE_DESC"] = "내가 시전한 것입니다. 내 소환수의 시전은 포함되지 않습니다."
+
+L["FOREVER_TAUNTS_DESC"] =
+	"내가 쓴 도발과 그 대상입니다. WoW Forever는 도발이 성공했는지 애드온에 알려 주지 않으므로, 시전할 때마다 알립니다."
+L["FOREVER_TAUNTS_ENABLE"] = "도발 알림 사용"
+L["FOREVER_TAUNTS_MINE"] = "내 도발"
+L["FOREVER_TAUNTS_PET"] = "내 소환수의 도발"
+L["FOREVER_TAUNTS_PET_DESC"] =
+	"내 소환수의 시전입니다. 사냥꾼 소환수의 포효, 공허방랑자의 고통 등이 있습니다."
+L["FOREVER_AOE_DESC"] =
+	"대상 하나가 아니라 주위의 모든 적을 한 번에 끌어오는 도발입니다. 시전할 때마다 알립니다."
+
+L["FOREVER_INTERRUPTS_DESC"] =
+	"내가 도중에 끊은 시전입니다. WoW Forever는 어떤 주문이었는지 숨기므로, 알림에는 내 차단 기술과 대상만 나옵니다."
+L["FOREVER_INTERRUPTS_ENABLE"] = "차단 성공 알림 사용"
+
+L["FOREVER_TAUNTS_MINIMAP_SUMMARY"] = "내 도발, 내 소환수의 도발, 광역 도발."
+L["FOREVER_INTERRUPTS_MINIMAP_SUMMARY"] = "내 차단."
 
 --------------------------------------------------------------------------------
 -- Fears
@@ -581,6 +624,13 @@ L["BAD_PETS_ALERT_DESC"] =
 L["BAD_PETS_ALERT_ENABLE"] = "소환수 도발 알림 사용, 대상:"
 L["BAD_PETS_ALERT_MINE"] = "내 소환수 도발"
 L["BAD_PETS_ALERT_OTHERS"] = "다른 사람의 소환수 도발"
+-- Check My Pet When I Enter a Dungeon, on the Bad Pets tab and the WoW Forever page.
+L["PET_CHECK"] = "던전 입장 시 내 소환수 확인"
+L["PET_CHECK_DESCRIPTION"] =
+	"도발이 자동 시전으로 설정된 소환수와 함께 던전이나 공격대에 들어가면 알림을 출력합니다. 다른 사람에게는 보이지 않습니다."
+-- Printed to the player alone. TRANSLATORS: %s is the pet's name, then the taunt's spell link.
+L["PET_CHECK_LINE"] =
+	"소환수 %s의 %s 자동 시전이 켜져 있습니다. 소환수 바에서 우클릭하면 꺼집니다."
 L["BAD_PETS_WHISPER_ENABLE"] = "소환수 주인에게 귓속말"
 L["BAD_PETS_WHISPER_ENABLE_DESC"] =
 	"소환수 주인에게 자동 시전을 끄는 방법을 알려 주는 귓속말을 보냅니다. 파티에서 여러 명이 Control Freak을 쓰고 있어도 귓속말은 하나만 전송됩니다."
@@ -628,10 +678,10 @@ L["BAD_PRIESTS_COOLDOWN_DESC"] =
     The tab's summary says it ships off and where its two tools live, since
     each tool is a page of its own and the tab page holds only the switch.
 
-    The mini-map tooltip carries its own shorter one, because the button's
-    Shift + Left-Click toggles this tab and the tooltip has to say what it is
-    turning on. TRANSLATORS: it lists the two section headers below in your
-    own words for them; keep it to two lines in the tooltip.
+    The mini-map menu carries its own shorter one, under the Tanking Tools
+    title, to say what its Toggle turns on. TRANSLATORS: it lists the two
+    section headers below in your own words for them; keep it to two lines in
+    the menu.
 ]]
 L["TANKING_TOOLS_SUMMARY"] =
 	"아직 베타 단계라 꺼진 상태로 제공됩니다. 초반 공격 실패와 방어도 감소는 탱킹 도구 아래에 각각 별도의 페이지가 있습니다."
@@ -666,8 +716,51 @@ L["TANKING_TOOLS_ARMOR_RECKLESSNESS_DESC"] =
 	"무모함의 저주가 걸릴 때까지 기다린 뒤 알립니다. 파티에 흑마법사가 없으면 무시합니다."
 
 --------------------------------------------------------------------------------
+-- Whisper Messages
+--------------------------------------------------------------------------------
+
+--[[
+    The composer under each whisper switch: the language whispers and
+    announced lines go out in, the box, the tokens line, the Too Long line and
+    the test button. The whispers' own default texts, and a copy of every
+    announced line, live in Data/Message-Languages.lua, one per language, since
+    a player may send in a language other than their game's.
+
+    TRANSLATORS: each MESSAGE_TOKEN_ string says what one {word} becomes. The
+    tokens line prints it right after the token ("{spell} the nova"), so keep
+    it a short noun phrase.
+]]
+L["MESSAGE_LANGUAGE"] = "메시지 언어"
+L["MESSAGE_LANGUAGE_DESCRIPTION"] =
+	"다른 플레이어가 읽는 언어입니다: Control Freak이 보내는 모든 귓속말과 파티나 공격대에 알리는 모든 문구에 적용됩니다. 내 채팅창은 게임 언어 그대로이며, 링크 속 주문 이름은 내 게임에서 가져오므로 바뀌지 않습니다."
+L["MESSAGE_CAPTION"] = "귓속말"
+L["MESSAGE_CAPTION_DESCRIPTION"] = "귓속말 내용입니다. 비워 두면 아무것도 보내지 않습니다."
+L["MESSAGE_SIGN_DESCRIPTION"] =
+	"Control Freak이 보내는 모든 메시지에 붙어, 받는 사람이 어디서 왔는지 알 수 있게 합니다. 입력란에 포함되지 않으므로 지울 수 없습니다."
+L["MESSAGE_RESET_DESCRIPTION"] = "이 언어의 기본 문구로 되돌립니다."
+L["MESSAGE_TOKENS"] = "토큰:"
+L["MESSAGE_TOKEN_NOVA_NAME"] = "마법사 이름"
+L["MESSAGE_TOKEN_NOVA_SPELL"] = "얼음 회오리"
+L["MESSAGE_TOKEN_PARRY_NAME"] = "범인 이름"
+L["MESSAGE_TOKEN_PARRY_TARGET"] = "그 앞에 서 있는 몹"
+L["MESSAGE_TOKEN_PET_NAME"] = "주인 이름"
+L["MESSAGE_TOKEN_PET_PET"] = "소환수 이름"
+L["MESSAGE_TOKEN_PET_SPELL"] = "기술"
+L["MESSAGE_TOKEN_PET_TARGET"] = "맞은 몹, 또는 주변 전체"
+L["MESSAGE_TOKEN_SHIELD_NAME"] = "시전자 이름"
+L["MESSAGE_TOKEN_SHIELD_SPELL"] = "보호막"
+L["MESSAGE_TOKEN_SHIELD_TANK"] = "보호막을 받은 탱커"
+L["MESSAGE_TOO_LONG"] =
+	"너무 길어서 보낼 수 없습니다: 대신 기본 문구를 보내며, 입력한 내용은 그대로 남습니다."
+L["MESSAGE_SEND_TEST"] = "나에게 테스트 보내기"
+L["MESSAGE_SEND_TEST_DESCRIPTION"] =
+	"이 메시지를 나에게 귓속말로 보내, 상대가 보게 될 모습 그대로 확인합니다."
+
+--------------------------------------------------------------------------------
 -- Message Formats
 --------------------------------------------------------------------------------
+
+-- The lines other players read are copied, with the words they carry, into Data/Message-Languages.lua's sent tables, in every language: a change here goes there too.
 
 --[[
     UNKNOWN_SOURCE opens a sentence ("Someone used..."). UNKNOWN_CASTER finishes
@@ -697,6 +790,16 @@ L["TAUNT_RESISTED"] = "도발 실패! %s님의 %s, %s에게 저항당함."
 L["TAUNT_IMMUNE"] = "도발 실패! %s 면역: %s님의 %s."
 L["TAUNT_FAILED"] = "도발 실패! %s님의 %s, %s에게 통하지 않음."
 L["INTERRUPT"] = "차단! %s님의 %s, %s의 %s 차단."
+--[[
+    WoW Forever's lines. The game hides which spell an interrupt stopped, so
+    "a cast" stands where INTERRUPT names it. The _NO_TARGET pair is for a mob
+    whose name the game hid; those print to the player alone.
+
+    TRANSLATORS: %s is, in order: player, spell, [mob].
+]]
+L["FOREVER_TAUNT_NO_TARGET"] = "도발! %s님이 %s 사용."
+L["FOREVER_INTERRUPT"] = "차단! %s님의 %s, %s의 시전 차단."
+L["FOREVER_INTERRUPT_NO_TARGET"] = "차단! %s님의 %s, 시전 차단."
 
 L["FEAR_SUCCESS"] = "공포! %s님이 %s 사용, 대상: %s."
 L["FEAR_AOE"] = "광역 공포! %s님이 %s 사용."
@@ -780,32 +883,22 @@ L["TANK_DEATHS_TANK_LINE"] = "탱커 사망! %s님이 죽었습니다."
 L["TANK_DEATHS_CLASS_LINE"] = "%s 사망! %s님이 죽었습니다."
 
 --[[
-    Kept short on purpose: they render with a real spell link and two real names
+    Kept short on purpose: it renders with a real spell link and two real names
     inside the 255 byte chat limit, and the widest locale runs close to twice the
     English.
 
-    The WARNING carries no explanation and the WHISPER carries all of it. The
-    warning fires mid-pull in front of a tank who already knows what a shield
-    does; the whisper goes to the healer who does not, and is read after the
-    fact. The tab description explains it at length for whoever wants it.
+    It carries no explanation and the shield whisper (its defaults live in
+    Data/Message-Languages.lua) carries all of it. The warning fires mid-pull
+    in front of a tank who already knows what a shield does; the whisper goes
+    to the healer who does not, and is read after the fact. The tab
+    description explains it at length for whoever wants it.
 ]]
 L["SHIELD_WARNING"] = "잘못된 보호막! %s님이 %s 시전, 대상: %s님."
-L["SHIELD_WHISPER"] =
-	"말썽쟁이 사제! %s 시전을 %s님에게는 자제해 주세요. 이 기술은 탱커가 분노를 얻지 못하게 합니다."
 
 L["BAD_PET"] = "말썽쟁이 소환수! %s님의 소환수 %s, %s 사용, 대상: %s."
 L["BAD_PET_AOE"] = "말썽쟁이 소환수! %s님의 소환수 %s, %s 사용."
 L["BAD_PET_UNKNOWN_OWNER"] = "말썽쟁이 소환수! %s, %s 사용, 대상: %s."
 L["BAD_PET_UNKNOWN_OWNER_AOE"] = "말썽쟁이 소환수! %s, %s 사용."
---[[
-    Kept short on purpose. They render with a spell link and up to two names
-    inside a 255 byte chat limit, and the widest locale runs close to twice the
-    English.
-]]
-L["BAD_PET_WHISPER"] =
-	"말썽쟁이 소환수! 소환수 %s, %s 사용, 대상: %s. 해당 기술을 우클릭하면 자동 시전이 꺼집니다."
-L["BAD_PET_WHISPER_AOE"] =
-	"말썽쟁이 소환수! 소환수 %s, %s 사용. 해당 기술을 우클릭하면 자동 시전이 꺼집니다."
 
 L["COLD_OPENER_MISS"] = "주의! %s님의 %s, %s에게 빗나감."
 L["COLD_OPENER_DODGE"] = "주의! %s님의 %s, %s에게 회피당함."
@@ -817,20 +910,11 @@ L["COLD_OPENER_RESIST"] = "주의! %s님의 %s, %s에게 저항당함."
 L["ARMOR_REPORT"] = "방어도 제거! %s, %s초 만에 취약해짐."
 
 L["PARRY_WARNING"] = "무기 막기 가속! %s님이 %s 정면에 서 있습니다."
-L["PARRY_WHISPER"] =
-	"말썽쟁이 원숭이! %s 뒤로 가 주세요. 무기 막기마다 우두머리 공격이 빨라져 탱커가 더 많이 맞습니다."
 -- Parry Monkey's line. TRANSLATORS: %s is the player's own message, %d the count since joining the raid group.
 L["PARRY_CONFESSION"] = "%s (x%d)"
 
 L["NOVA"] = "회오리! %s님이 %s 사용, 대상: %s."
 L["NOVA_AOE"] = "광역 회오리! %s님이 %s 사용."
---[[
-    Every whisper opens on "Naughty" and the culprit it is addressed to, the
-    Naughty List's own word, where the line the group sees opens on the news.
-    TRANSLATORS: %s is the spell.
-]]
-L["NOVA_WHISPER"] =
-	"말썽쟁이 마법사! %s 때문에 무리가 탱커의 손이 닿지 않는 곳에 얼어붙었습니다. 위급할 때를 위해 아껴 주세요."
 
 --[[
     Opens on a bang naming the news, like every other alert line.

@@ -33,9 +33,11 @@ L["ENABLE_MINIMAP_BUTTON_DESC"] = "Показывать кнопку Control Fre
 
 L["OPTIONS_MASTER_SWITCH_HEADER"] = "Главный переключатель"
 L["OPTIONS_FEATURES_HEADER"] = "Функции"
--- The Features block's group switches and their tooltip, whose %s is the group's own name, then each group's page summary. Its other switches read each tab's own name (TAB_*).
+-- Each group's name, its switch's caption (on the root panel's Features and its own page), and that switch's tooltip, whose %s is the group's own name, then each group's page summary. The group page's other switches read each tab's own name (TAB_*).
 L["OPTIONS_MONITORING_LABEL"] = "Отслеживание"
 L["OPTIONS_NAUGHTY_LIST_LABEL"] = "Чёрный список"
+L["OPTIONS_ENABLE_MONITORING"] = "Включить отслеживание"
+L["OPTIONS_ENABLE_NAUGHTY_LIST"] = "Включить чёрный список"
 L["OPTIONS_GROUP_ENABLE_DESC"] =
 	'Выключает разом всё, что находится в разделе "%s", или включает обратно. У каждой функции остаётся свой переключатель, так что после повторного включения всё вернётся как было.'
 L["OPTIONS_MONITORING_SUMMARY"] =
@@ -90,28 +92,25 @@ L["OPTIONS_VERSION"] = "Версия %s"
 -- Mini-map Button
 --------------------------------------------------------------------------------
 
---[[
-    "Enabled" and "Disabled" rather than the shorter pair, matching the other
-    add-ons in the family.
-]]
-L["STATE_ON"] = "Включено"
-L["STATE_OFF"] = "Выключено"
-L["LEFT_CLICK"] = "Левый щелчок"
-L["RIGHT_CLICK"] = "Правый щелчок"
-L["MINIMAP_SHIFT_LEFT_CLICK"] = "Shift + левый щелчок"
-L["SHIFT_MIDDLE_CLICK"] = "Shift + средний щелчок"
-L["ACTION_TOGGLE"] = "Переключить"
-L["MINIMAP_OPTIONS"] = "Настройки Control Freak"
+-- The menu kit's words (Features/Menu-Kit.lua), under the same keys in every add-on that draws one.
+L["MENU_ON"] = "Вкл."
+L["MENU_OFF"] = "Выкл."
+L["MENU_TOGGLE"] = "Переключить"
+L["MENU_MORE"] = "Еще: %d"
+L["MENU_MORE_FEATURES"] = "Другие функции"
+L["MENU_FEATURE_COUNT_ON"] = "Вкл.: %d"
+L["MENU_FEATURE_COUNT_OFF"] = "Выкл.: %d"
+L["MENU_OPTIONS"] = "Настройки Control Freak"
 --[[
     Each block's summary names everything its switch reaches, to show a player
     what there is to turn on. TRANSLATORS: keep each to two lines in the
-    tooltip. TANKING_TOOLS_MINIMAP_SUMMARY, the third, sits with its tab below.
+    menu. TANKING_TOOLS_MINIMAP_SUMMARY, the third, sits with its tab below.
 ]]
 L["MONITORING_MINIMAP_SUMMARY"] =
 	"Провокации, прерывания, страх, потеря контроля, смерти танков и групповое давление."
 L["NAUGHTY_LIST_MINIMAP_SUMMARY"] =
 	"Кольца льда, парируемые мартышки, питомцы с провокацией и щиты на танках с яростью."
--- Replaces the three blocks while All Alerts is off, since none of their clicks would do anything.
+-- The gray note under All Alerts in the menu while it's off, in place of the blocks it silences.
 L["MINIMAP_ALL_ALERTS_OFF"] =
 	'"Все оповещения" выключены, так что ничего не срабатывает.'
 
@@ -202,8 +201,14 @@ L["ALERT_SOUND_DESC"] =
 	"Воспроизводит звук, когда срабатывает это оповещение."
 L["ALERT_SOUND_FILE_DESC"] =
 	"Выберите звук для этого оповещения. Выбранный звук сразу проигрывается."
-L["ALERT_SOUND_PREVIEW_DESC"] =
+-- The button under every alert's Example: prints that line to the player alone and plays its sound.
+L["TRY_IT"] = "Попробовать"
+L["TRY_IT_DESCRIPTION"] =
+	"Выводит строку этого оповещения в ваше окно чата и проигрывает его звук, как в бою. Больше никто этого не видит."
+L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] =
 	"Проиграть этот звук сейчас, независимо от того, включён звук или нет."
+-- The button on a Reset row, under a text box the player can edit.
+L["OPTIONS_RESET"] = "Сброс"
 L["SOUND_NONE"] = "Нет"
 
 --[[
@@ -268,7 +273,7 @@ L["COOLDOWN_MINUTES"] = "Задержка %d мин."
 --------------------------------------------------------------------------------
 
 --[[
-    Only the "Example:" frame is written here. The line inside it is rendered
+    Only the "Example" label is written here. The line under it is rendered
     from the real message format below, so a reworded alert cannot leave a
     hand-copied example quoting the old text. The player's own name is the
     character they are on; SAMPLE_PLAYER stands in only until the client knows
@@ -276,7 +281,7 @@ L["COOLDOWN_MINUTES"] = "Задержка %d мин."
     every locale. The pet's is translatable because it sits inside a sentence
     whose grammar a locale may want to agree with.
 ]]
-L["SAMPLE_EXAMPLE"] = "Пример: %s"
+L["SAMPLE_EXAMPLE"] = "Пример"
 L["SAMPLE_PLAYER"] = "Gogo"
 L["SAMPLE_PET"] = "Шарик"
 
@@ -367,6 +372,45 @@ L["INTERRUPTS_ALERT_DESC"] =
 L["INTERRUPTS_ALERT_ENABLE"] = "Сообщать об удачных прерываниях, цели:"
 L["INTERRUPTS_ALERT_MINE"] = "Мои удачные прерывания"
 L["INTERRUPTS_ALERT_OTHERS"] = "Чужие удачные прерывания"
+
+--------------------------------------------------------------------------------
+-- WoW Forever
+--------------------------------------------------------------------------------
+
+--[[
+    WoW Forever's own page, which stands in for every feature page above on
+    that client. FOREVER_DESCRIPTION replaces OPTIONS_DESCRIPTION on its
+    General panel. In FOREVER_FEATURE_OFF, %s is the feature's tab name (Taunts
+    or Interrupts), then the General panel's title. The section headers and the
+    My AOE Taunts and My Successful Interrupts rows reuse the Classic strings
+    above.
+]]
+L["FOREVER_DESCRIPTION"] =
+	"Боевой глашатай для ваших собственных провокаций и прерываний. WoW Forever скрывает от аддонов остальной бой, так что это все, что Control Freak может здесь увидеть."
+L["TAB_FOREVER"] = "WoW Forever"
+L["FOREVER_SUMMARY"] =
+	"WoW Forever скрывает от аддонов большую часть боя, поэтому здесь Control Freak сообщает только о ваших собственных провокациях и прерываниях. Он не может узнать, сработала ли провокация, и не видит чужих действий."
+L["FOREVER_FEATURE_OFF"] = '%s: выключено на странице "%s".'
+L["FOREVER_MINE_DESC"] =
+	"Ваши собственные действия, без действий вашего питомца."
+
+L["FOREVER_TAUNTS_DESC"] =
+	"Ваша собственная провокация и противник, на которого вы ее применили. WoW Forever не сообщает аддонам, сработала ли она, поэтому сообщается о каждом применении."
+L["FOREVER_TAUNTS_ENABLE"] = "Сообщать о провокациях"
+L["FOREVER_TAUNTS_MINE"] = "Мои провокации"
+L["FOREVER_TAUNTS_PET"] = "Провокации моего питомца"
+L["FOREVER_TAUNTS_PET_DESC"] =
+	'Действия вашего питомца: "Рык" питомца охотника, "Муки" демона Бездны.'
+L["FOREVER_AOE_DESC"] =
+	"Провокация, которая разом привлекает к себе всех вокруг, а не одну цель. Сообщается о каждом применении."
+
+L["FOREVER_INTERRUPTS_DESC"] =
+	"Заклинание, которое вы остановили на середине. WoW Forever скрывает, какое именно, поэтому в строке названы ваше прерывание и противник."
+L["FOREVER_INTERRUPTS_ENABLE"] = "Сообщать об удачных прерываниях"
+
+L["FOREVER_TAUNTS_MINIMAP_SUMMARY"] =
+	"Ваши собственные провокации, провокации питомца и провокации по площади."
+L["FOREVER_INTERRUPTS_MINIMAP_SUMMARY"] = "Ваши собственные прерывания."
 
 --------------------------------------------------------------------------------
 -- Fears
@@ -602,6 +646,13 @@ L["BAD_PETS_ALERT_DESC"] =
 L["BAD_PETS_ALERT_ENABLE"] = "Сообщать о провокациях питомцев, цели:"
 L["BAD_PETS_ALERT_MINE"] = "Провокации моего питомца"
 L["BAD_PETS_ALERT_OTHERS"] = "Провокации чужих питомцев"
+-- Check My Pet When I Enter a Dungeon, on the Bad Pets tab and the WoW Forever page.
+L["PET_CHECK"] = "Проверять питомца при входе в подземелье"
+L["PET_CHECK_DESCRIPTION"] =
+	"При входе в подземелье или рейд с питомцем, у которого провокация на автокасте, выводит вам напоминание. Больше никто его не видит."
+-- Printed to the player alone. TRANSLATORS: %s is the pet's name, then the taunt's spell link.
+L["PET_CHECK_LINE"] =
+	"У вашего питомца %s на автокасте %s. ПКМ по кнопке на панели питомца выключит автокаст."
 L["BAD_PETS_WHISPER_ENABLE"] = "Шептать хозяину питомца"
 L["BAD_PETS_WHISPER_ENABLE_DESC"] =
 	"Отправляет хозяину питомца записку с объяснением, как отключить автоприменение. Отправляется только одна, даже если Control Freak стоит у нескольких человек в вашей группе."
@@ -651,10 +702,10 @@ L["BAD_PRIESTS_COOLDOWN_DESC"] =
     The tab's summary says it ships off and where its two tools live, since
     each tool is a page of its own and the tab page holds only the switch.
 
-    The mini-map tooltip carries its own shorter one, because the button's
-    Shift + Left-Click toggles this tab and the tooltip has to say what it is
-    turning on. TRANSLATORS: it lists the two section headers below in your
-    own words for them; keep it to two lines in the tooltip.
+    The mini-map menu carries its own shorter one, under the Tanking Tools
+    title, to say what its Toggle turns on. TRANSLATORS: it lists the two
+    section headers below in your own words for them; keep it to two lines in
+    the menu.
 ]]
 L["TANKING_TOOLS_SUMMARY"] =
 	'Пока в бета-версии, поэтому по умолчанию выключено. У каждого из инструментов ("Холодное начало" и "Снижение брони") есть своя страница в разделе "Инструменты танка".'
@@ -690,8 +741,52 @@ L["TANKING_TOOLS_ARMOR_RECKLESSNESS_DESC"] =
 	"Ждать Проклятия безрассудства перед отчётом. Не учитывается, если в группе нет чернокнижника."
 
 --------------------------------------------------------------------------------
+-- Whisper Messages
+--------------------------------------------------------------------------------
+
+--[[
+    The composer under each whisper switch: the language whispers and
+    announced lines go out in, the box, the tokens line, the Too Long line and
+    the test button. The whispers' own default texts, and a copy of every
+    announced line, live in Data/Message-Languages.lua, one per language, since
+    a player may send in a language other than their game's.
+
+    TRANSLATORS: each MESSAGE_TOKEN_ string says what one {word} becomes. The
+    tokens line prints it right after the token ("{spell} the nova"), so keep
+    it a short noun phrase.
+]]
+L["MESSAGE_LANGUAGE"] = "Язык сообщений"
+L["MESSAGE_LANGUAGE_DESCRIPTION"] =
+	"Язык, который читают другие игроки: весь шепот Control Freak и все строки, которые он объявляет в группу или рейд. Ваше окно чата остается на языке игры, а названия заклинаний в ссылках берутся из вашей игры, поэтому не меняются."
+L["MESSAGE_CAPTION"] = "Шепот"
+L["MESSAGE_CAPTION_DESCRIPTION"] =
+	"Текст шепота. Оставьте пустым, чтобы ничего не отправлять."
+L["MESSAGE_SIGN_DESCRIPTION"] =
+	"Добавляется к каждому сообщению Control Freak, чтобы получатель знал, откуда оно. Это не часть поля, поэтому удалить его нельзя."
+L["MESSAGE_RESET_DESCRIPTION"] = "Вернуть текст по умолчанию для этого языка."
+L["MESSAGE_TOKENS"] = "Подстановки:"
+L["MESSAGE_TOKEN_NOVA_NAME"] = "имя мага"
+L["MESSAGE_TOKEN_NOVA_SPELL"] = "кольцо льда"
+L["MESSAGE_TOKEN_PARRY_NAME"] = "имя виновника"
+L["MESSAGE_TOKEN_PARRY_TARGET"] = "моб, перед которым он стоит"
+L["MESSAGE_TOKEN_PET_NAME"] = "имя хозяина"
+L["MESSAGE_TOKEN_PET_PET"] = "имя питомца"
+L["MESSAGE_TOKEN_PET_SPELL"] = "способность"
+L["MESSAGE_TOKEN_PET_TARGET"] = "моб, по которому попали, или все вокруг"
+L["MESSAGE_TOKEN_SHIELD_NAME"] = "имя заклинателя"
+L["MESSAGE_TOKEN_SHIELD_SPELL"] = "щит"
+L["MESSAGE_TOKEN_SHIELD_TANK"] = "танк, на которого он лег"
+L["MESSAGE_TOO_LONG"] =
+	"Слишком длинно для отправки: вместо этого уйдет текст по умолчанию, а ваш текст сохранится."
+L["MESSAGE_SEND_TEST"] = "Отправить тест себе"
+L["MESSAGE_SEND_TEST_DESCRIPTION"] =
+	"Шепнуть это сообщение себе, чтобы увидеть его так, как увидит другой игрок."
+
+--------------------------------------------------------------------------------
 -- Message Formats
 --------------------------------------------------------------------------------
+
+-- The lines other players read are copied, with the words they carry, into Data/Message-Languages.lua's sent tables, in every language: a change here goes there too.
 
 --[[
     UNKNOWN_SOURCE opens a sentence ("Someone used..."). UNKNOWN_CASTER finishes
@@ -721,6 +816,16 @@ L["TAUNT_RESISTED"] = "Провал провокации! %s: %s на %s, соп
 L["TAUNT_IMMUNE"] = "Провал провокации! Иммунитет у цели %s: %s применяет %s."
 L["TAUNT_FAILED"] = "Провал провокации! %s: %s на %s, не сработало."
 L["INTERRUPT"] = "Прервано! %s: %s на %s сбивает %s."
+--[[
+    WoW Forever's lines. The game hides which spell an interrupt stopped, so
+    "a cast" stands where INTERRUPT names it. The _NO_TARGET pair is for a mob
+    whose name the game hid; those print to the player alone.
+
+    TRANSLATORS: %s is, in order: player, spell, [mob].
+]]
+L["FOREVER_TAUNT_NO_TARGET"] = "Провокация! %s: %s."
+L["FOREVER_INTERRUPT"] = "Прервано! %s: %s на %s сбивает заклинание."
+L["FOREVER_INTERRUPT_NO_TARGET"] = "Прервано! %s: %s сбивает заклинание."
 
 L["FEAR_SUCCESS"] = "Страх! %s: %s на %s."
 L["FEAR_AOE"] = "Страх по площади! %s: %s."
@@ -804,32 +909,22 @@ L["TANK_DEATHS_TANK_LINE"] = "Танк погиб! Это %s."
 L["TANK_DEATHS_CLASS_LINE"] = "%s погиб! Это %s."
 
 --[[
-    Kept short on purpose: they render with a real spell link and two real names
+    Kept short on purpose: it renders with a real spell link and two real names
     inside the 255 byte chat limit, and the widest locale runs close to twice the
     English.
 
-    The WARNING carries no explanation and the WHISPER carries all of it. The
-    warning fires mid-pull in front of a tank who already knows what a shield
-    does; the whisper goes to the healer who does not, and is read after the
-    fact. The tab description explains it at length for whoever wants it.
+    It carries no explanation and the shield whisper (its defaults live in
+    Data/Message-Languages.lua) carries all of it. The warning fires mid-pull
+    in front of a tank who already knows what a shield does; the whisper goes
+    to the healer who does not, and is read after the fact. The tab
+    description explains it at length for whoever wants it.
 ]]
 L["SHIELD_WARNING"] = "Плохой щит! %s: %s на %s."
-L["SHIELD_WHISPER"] =
-	"Вредный жрец! Прошу не накладывать %s на %s: щит мешает танку копить ярость."
 
 L["BAD_PET"] = "Плохой питомец! %s: питомец %s применяет %s на %s."
 L["BAD_PET_AOE"] = "Плохой питомец! %s: питомец %s применяет %s."
 L["BAD_PET_UNKNOWN_OWNER"] = "Плохой питомец! %s применяет %s на %s."
 L["BAD_PET_UNKNOWN_OWNER_AOE"] = "Плохой питомец! %s применяет %s."
---[[
-    Kept short on purpose. They render with a spell link and up to two names
-    inside a 255 byte chat limit, and the widest locale runs close to twice the
-    English.
-]]
-L["BAD_PET_WHISPER"] =
-	"Вредный питомец %s: %s на %s. ПКМ по кнопке выключит автокаст."
-L["BAD_PET_WHISPER_AOE"] =
-	"Вредный питомец %s применяет %s. ПКМ по кнопке выключит автокаст."
 
 L["COLD_OPENER_MISS"] = "Осторожно! %s: %s, промах по цели %s."
 L["COLD_OPENER_DODGE"] = "Осторожно! %s: %s, %s уклоняется."
@@ -841,20 +936,11 @@ L["COLD_OPENER_RESIST"] = "Осторожно! %s: %s, %s сопротивляе
 L["ARMOR_REPORT"] = "Броня снята! Цель %s стала уязвимой за %s сек."
 
 L["PARRY_WARNING"] = "Ускорение от парирования! %s стоит перед целью %s."
-L["PARRY_WHISPER"] =
-	"Вредная мартышка! Встаньте за цель %s: парирование ускоряет босса, и танк получает больше урона."
 -- Parry Monkey's line. TRANSLATORS: %s is the player's own message, %d the count since joining the raid group.
 L["PARRY_CONFESSION"] = "%s (x%d)"
 
 L["NOVA"] = "Кольцо льда! %s: %s на %s."
 L["NOVA_AOE"] = "Кольцо льда по площади! %s: %s."
---[[
-    Every whisper opens on "Naughty" and the culprit it is addressed to, the
-    Naughty List's own word, where the line the group sees opens on the news.
-    TRANSLATORS: %s is the spell.
-]]
-L["NOVA_WHISPER"] =
-	"Вредный маг! Ваше %s заморозило пачку вне досягаемости танка. Приберегите его на крайний случай."
 
 --[[
     Opens on a bang naming the news, like every other alert line.
