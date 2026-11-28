@@ -27,11 +27,11 @@ local EVENT_LOG_MAX_ARG_LENGTH = 255
       UNIT_SPELLCAST_INTERRUPTED   every interrupted or cancelled cast of every
                                    unit; Features/Interrupts.lua writes back the id
                                    it recovers for an interrupt. On WoW Forever,
-                                   Features/Forever-Casts.lua reads it and writes
-                                   nothing back
+                                   Features/Forever-Casts.lua writes back every
+                                   stop outside the group, with FOREVER_INTERRUPT
+                                   steps saying whether it matched a kick
       UNIT_SPELLCAST_CHANNEL_STOP  every channel that ends, on WoW Forever only,
-                                   where Features/Forever-Casts.lua reads it and
-                                   writes nothing back
+                                   written back the same way
 ]]
 ns.DIAGNOSTIC_EVENT_EXCLUDE = {
 	COMBAT_LOG_EVENT_UNFILTERED = true,

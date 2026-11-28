@@ -736,9 +736,11 @@ local function AppendPetCheckContext(lines, profile)
 	if ns.FLAVOR == "Camelot" then
 		local taunts = profile.forever and profile.forever.taunts
 		lines[#lines + 1] = string.format(
-			"Pet check: forever.taunts.enabled=%s taunt.enabled=%s petCheck=%s -> on=%s",
+			"Pet check: forever.taunts.enabled=%s taunt.enabled=%s pet.print=%s pet.announce=%s petCheck=%s -> on=%s",
 			tostring(taunts and taunts.enabled),
 			tostring(taunts and taunts.taunt and taunts.taunt.enabled),
+			tostring(taunts and taunts.taunt and taunts.taunt.pet and taunts.taunt.pet.print),
+			tostring(taunts and taunts.taunt and taunts.taunt.pet and taunts.taunt.pet.announce),
 			tostring(taunts and taunts.petCheck),
 			tostring(ns.IsForeverPetCheckOn ~= nil and ns.IsForeverPetCheckOn())
 		)
@@ -1264,7 +1266,8 @@ local function WidestParts()
 	end
 	local seats = { ns.GetSentString("INCAPACITATED_ROLE_TANK"), ns.GetSentString("INCAPACITATED_ROLE_HEALER") }
 	for _, class in ipairs(ns.DEATH_CLASSES) do
-		seats[#seats + 1] = ns.ClassName(class)
+		seats[#seats + 1] = ns.RenderAlertPart(ns.ClassPart(class, 2), false)
+		seats[#seats + 1] = ns.RenderAlertPart(ns.ClassPart(class, 3), false)
 	end
 	local dispels = {}
 	for _, suffix in pairs(ns.DISPEL_TYPES) do

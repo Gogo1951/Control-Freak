@@ -200,7 +200,7 @@ function ns:OnLossOfControlAdded()
 	elseif ns.IsPlayerHealer() then
 		seat = ns.LocalePart("INCAPACITATED_ROLE_HEALER")
 	else
-		seat = ns.ClassName(select(2, UnitClass("player")), UnitSex("player"))
+		seat = ns.ClassPart(select(2, UnitClass("player")), UnitSex("player"))
 	end
 
 	local parts = { seat }

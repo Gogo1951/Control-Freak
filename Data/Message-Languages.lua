@@ -28,6 +28,13 @@ local _, ns = ...
     are not the player's to edit. Spell, item, mob and player names stay the
     client's. Keep them in step with Locales/ whenever one changes there.
 
+    classes holds the game's own class names in that language (the Incapacitated
+    line's seat when the player is neither Tank nor Healer), and classesFemale
+    only the ones whose female form differs. Both come from the game's ChrClasses
+    table for Classic Era (wago.tools, build 1.15.9.70003), so a German line
+    reads "Kriegerin" exactly as a German client would; itIT's are English
+    because the Era client's are.
+
     Every whisper opens on "Naughty" and the culprit it is addressed to, the
     Naughty List's own word, where the line the group sees opens on the news.
     Kept short on purpose: each renders with a real spell link and up to two
@@ -47,6 +54,17 @@ ns.MESSAGE_LANGUAGES = {
 		pet = "Naughty Pet! Your pet {pet} used {spell} on {target}. Right-click the ability to turn off auto-cast.",
 		petAoeTarget = "everything around it",
 		shield = "Naughty Priest! Please avoid casting {spell} on {tank}. This ability blocks tanks from getting rage.",
+		classes = {
+			WARRIOR = "Warrior",
+			PALADIN = "Paladin",
+			HUNTER = "Hunter",
+			ROGUE = "Rogue",
+			PRIEST = "Priest",
+			SHAMAN = "Shaman",
+			MAGE = "Mage",
+			WARLOCK = "Warlock",
+			DRUID = "Druid",
+		},
 		sent = {
 			TAUNT_SUCCESS = "Taunt! %s used %s on %s.",
 			TAUNT_MISSED = "Taunt Failed! %s's %s on %s missed.",
@@ -104,9 +122,30 @@ ns.MESSAGE_LANGUAGES = {
 		name = "Deutsch",
 		nova = "Ungezogener Magier! Deine {spell} hat den Pull außer Reichweite des Tanks eingefroren. Bitte heb sie dir für Notfälle auf.",
 		parry = "Ungezogener Parieraffe! Bitte stell dich hinter {target}: Jedes Parieren lässt den Boss schneller zuschlagen, und der Tank nimmt mehr Schaden.",
-		pet = "Ungezogener Begleiter! Dein Begleiter {pet} hat {spell} auf {target} eingesetzt. Ein Rechtsklick auf die Fähigkeit schaltet das automatische Wirken ab.",
+		pet = "Ungezogener Begleiter! {pet}: {spell} auf {target}. Rechtsklick darauf stoppt das automatische Wirken.",
 		petAoeTarget = "alles um sich herum",
 		shield = "Ungezogener Priester! Bitte vermeide es, {spell} auf {tank} zu wirken. Diese Fähigkeit hindert Tanks daran, Wut aufzubauen.",
+		classes = {
+			WARRIOR = "Krieger",
+			PALADIN = "Paladin",
+			HUNTER = "Jäger",
+			ROGUE = "Schurke",
+			PRIEST = "Priester",
+			SHAMAN = "Schamane",
+			MAGE = "Magier",
+			WARLOCK = "Hexenmeister",
+			DRUID = "Druide",
+		},
+		classesFemale = {
+			WARRIOR = "Kriegerin",
+			HUNTER = "Jägerin",
+			ROGUE = "Schurkin",
+			PRIEST = "Priesterin",
+			SHAMAN = "Schamanin",
+			MAGE = "Magierin",
+			WARLOCK = "Hexenmeisterin",
+			DRUID = "Druidin",
+		},
 		sent = {
 			TAUNT_SUCCESS = "Spott! %s hat %s auf %s eingesetzt.",
 			TAUNT_MISSED = "Spott fehlgeschlagen! %s hat %s auf %s eingesetzt: verfehlt.",
@@ -164,9 +203,28 @@ ns.MESSAGE_LANGUAGES = {
 		name = "Español (EU)",
 		nova = "¡Mago travieso! Tu {spell} ha congelado a los enemigos fuera del alcance del tanque. Por favor, guárdala para las emergencias.",
 		parry = "¡Mono de paradas travieso! Por favor, ponte detrás de {target}; cada parada hace que el jefe ataque más rápido y que el tanque reciba más daño.",
-		pet = "¡Mascota traviesa! Tu mascota {pet} ha usado {spell} contra {target}. Haz clic derecho en la habilidad para desactivar el lanzamiento automático.",
+		pet = "¡Mascota traviesa! {pet}: {spell} en {target}. Clic derecho en ella quita el lanzamiento automático.",
 		petAoeTarget = "todo lo que tiene alrededor",
 		shield = "¡Sacerdote travieso! Por favor, evita lanzar {spell} sobre {tank}. Esta habilidad impide que los tanques generen ira.",
+		classes = {
+			WARRIOR = "Guerrero",
+			PALADIN = "Paladín",
+			HUNTER = "Cazador",
+			ROGUE = "Pícaro",
+			PRIEST = "Sacerdote",
+			SHAMAN = "Chamán",
+			MAGE = "Mago",
+			WARLOCK = "Brujo",
+			DRUID = "Druida",
+		},
+		classesFemale = {
+			WARRIOR = "Guerrera",
+			HUNTER = "Cazadora",
+			ROGUE = "Pícara",
+			PRIEST = "Sacerdotisa",
+			MAGE = "Maga",
+			WARLOCK = "Bruja",
+		},
 		sent = {
 			TAUNT_SUCCESS = "¡Provocación! %s ha usado %s contra %s.",
 			TAUNT_MISSED = "¡Provocación fallida! %s ha usado %s contra %s y no ha acertado.",
@@ -224,9 +282,28 @@ ns.MESSAGE_LANGUAGES = {
 		name = "Español (AL)",
 		nova = "¡Mago travieso! Tu {spell} congeló a los enemigos fuera del alcance del tanque. Por favor, guárdala para las emergencias.",
 		parry = "¡Mono de paradas travieso! Por favor, ponte detrás de {target}; cada parada hace que el jefe ataque más rápido y que el tanque reciba más daño.",
-		pet = "¡Mascota traviesa! Tu mascota {pet} usó {spell} contra {target}. Haz clic derecho en la habilidad para desactivar el lanzamiento automático.",
+		pet = "¡Mascota traviesa! {pet}: {spell} en {target}. Clic derecho en ella quita el lanzamiento automático.",
 		petAoeTarget = "todo lo que tiene alrededor",
 		shield = "¡Sacerdote travieso! Por favor, evita lanzar {spell} sobre {tank}. Esta habilidad impide que los tanques generen ira.",
+		classes = {
+			WARRIOR = "Guerrero",
+			PALADIN = "Paladín",
+			HUNTER = "Cazador",
+			ROGUE = "Pícaro",
+			PRIEST = "Sacerdote",
+			SHAMAN = "Chamán",
+			MAGE = "Mago",
+			WARLOCK = "Brujo",
+			DRUID = "Druida",
+		},
+		classesFemale = {
+			WARRIOR = "Guerrera",
+			HUNTER = "Cazadora",
+			ROGUE = "Pícara",
+			PRIEST = "Sacerdotisa",
+			MAGE = "Maga",
+			WARLOCK = "Bruja",
+		},
 		sent = {
 			TAUNT_SUCCESS = "¡Provocación! %s usó %s contra %s.",
 			TAUNT_MISSED = "¡Provocación fallida! %s usó %s contra %s y no acertó.",
@@ -284,9 +361,28 @@ ns.MESSAGE_LANGUAGES = {
 		name = "Français",
 		nova = "Vilain mage ! Ta {spell} a figé le pull hors de portée du tank. Garde-la pour les urgences, s'il te plaît.",
 		parry = "Vilain singe à parades ! Place-toi derrière {target}, s'il te plaît ; chaque parade fait frapper le boss plus vite et le tank subit plus de dégâts.",
-		pet = "Vilain familier ! Ton familier {pet} a utilisé {spell} sur {target}. Fais un clic droit sur la capacité pour couper le lancement automatique.",
+		pet = "Vilain familier ! {pet} : {spell} sur {target}. Un clic droit dessus coupe le lancement automatique.",
 		petAoeTarget = "tout ce qui l'entoure",
 		shield = "Vilain prêtre ! Merci d'éviter de lancer {spell} sur {tank}. Cette capacité empêche les tanks de gagner de la rage.",
+		classes = {
+			WARRIOR = "Guerrier",
+			PALADIN = "Paladin",
+			HUNTER = "Chasseur",
+			ROGUE = "Voleur",
+			PRIEST = "Prêtre",
+			SHAMAN = "Chaman",
+			MAGE = "Mage",
+			WARLOCK = "Démoniste",
+			DRUID = "Druide",
+		},
+		classesFemale = {
+			WARRIOR = "Guerrière",
+			HUNTER = "Chasseresse",
+			ROGUE = "Voleuse",
+			PRIEST = "Prêtresse",
+			SHAMAN = "Chamane",
+			DRUID = "Druidesse",
+		},
 		sent = {
 			TAUNT_SUCCESS = "Provocation ! %s a utilisé %s sur %s.",
 			TAUNT_MISSED = "Provocation ratée ! %s a utilisé %s sur %s et a raté.",
@@ -344,9 +440,20 @@ ns.MESSAGE_LANGUAGES = {
 		name = "Italiano",
 		nova = "Mago cattivo! La tua {spell} ha bloccato i nemici fuori dalla portata del difensore. Per favore, tienila per le emergenze.",
 		parry = "Scimmia da parata cattiva! Per favore, mettiti dietro a {target}; ogni parata fa attaccare il boss più in fretta e il difensore subisce più danni.",
-		pet = "Famiglio cattivo! Il tuo famiglio {pet} ha usato {spell} su {target}. Clicca col destro sull'abilità per disattivarne il lancio automatico.",
+		pet = "Famiglio cattivo! {pet}: {spell} su {target}. Clicca col destro per togliere il lancio automatico.",
 		petAoeTarget = "tutto ciò che ha intorno",
 		shield = "Sacerdote cattivo! Per favore, evita di lanciare {spell} su {tank}. Questa abilità impedisce ai difensori di generare rabbia.",
+		classes = {
+			WARRIOR = "Warrior",
+			PALADIN = "Paladin",
+			HUNTER = "Hunter",
+			ROGUE = "Rogue",
+			PRIEST = "Priest",
+			SHAMAN = "Shaman",
+			MAGE = "Mage",
+			WARLOCK = "Warlock",
+			DRUID = "Druid",
+		},
 		sent = {
 			TAUNT_SUCCESS = "Provocazione! %s ha usato %s su %s.",
 			TAUNT_MISSED = "Provocazione fallita! %s ha usato %s su %s, ma ha mancato.",
@@ -404,9 +511,20 @@ ns.MESSAGE_LANGUAGES = {
 		name = "한국어",
 		nova = "말썽쟁이 마법사! {spell} 때문에 무리가 탱커의 손이 닿지 않는 곳에 얼어붙었습니다. 위급할 때를 위해 아껴 주세요.",
 		parry = "말썽쟁이 원숭이! {target} 뒤로 가 주세요. 무기 막기마다 우두머리 공격이 빨라져 탱커가 더 많이 맞습니다.",
-		pet = "말썽쟁이 소환수! 소환수 {pet}, {spell} 사용, 대상: {target}. 해당 기술을 우클릭하면 자동 시전이 꺼집니다.",
+		pet = "말썽쟁이 소환수! {pet}: {spell}, 대상: {target}. 기술 우클릭으로 자동 시전 해제.",
 		petAoeTarget = "주변 전체",
 		shield = "말썽쟁이 사제! {spell} 시전을 {tank}님에게는 자제해 주세요. 이 기술은 탱커가 분노를 얻지 못하게 합니다.",
+		classes = {
+			WARRIOR = "전사",
+			PALADIN = "성기사",
+			HUNTER = "사냥꾼",
+			ROGUE = "도적",
+			PRIEST = "사제",
+			SHAMAN = "주술사",
+			MAGE = "마법사",
+			WARLOCK = "흑마법사",
+			DRUID = "드루이드",
+		},
 		sent = {
 			TAUNT_SUCCESS = "도발! %s님이 %s 사용, 대상: %s.",
 			TAUNT_MISSED = "도발 실패! %s님의 %s, %s에게 빗나감.",
@@ -464,9 +582,30 @@ ns.MESSAGE_LANGUAGES = {
 		name = "Português (BR)",
 		nova = "Mago danado! A sua {spell} congelou a puxada fora do alcance do tanque. Por favor, guarde-a para emergências.",
 		parry = "Macaco de aparo danado! Por favor, fique atrás de {target}; cada aparo faz o chefe atacar mais rápido e o tanque levar mais dano.",
-		pet = "Ajudante danado! O seu ajudante {pet} usou {spell} em {target}. Clique com o botão direito nessa habilidade para desligar o lançamento automático.",
+		pet = "Ajudante danado! {pet}: {spell} em {target}. Clique direito nela desliga o lançamento automático.",
 		petAoeTarget = "tudo ao seu redor",
 		shield = "Sacerdote danado! Por favor, evite lançar {spell} em {tank}. Essa habilidade impede os tanques de gerar raiva.",
+		classes = {
+			WARRIOR = "Guerreiro",
+			PALADIN = "Paladino",
+			HUNTER = "Caçador",
+			ROGUE = "Ladino",
+			PRIEST = "Sacerdote",
+			SHAMAN = "Xamã",
+			MAGE = "Mago",
+			WARLOCK = "Bruxo",
+			DRUID = "Druida",
+		},
+		classesFemale = {
+			WARRIOR = "Guerreira",
+			PALADIN = "Paladina",
+			HUNTER = "Caçadora",
+			ROGUE = "Ladina",
+			PRIEST = "Sacerdotisa",
+			MAGE = "Maga",
+			WARLOCK = "Bruxa",
+			DRUID = "Druidesa",
+		},
 		sent = {
 			TAUNT_SUCCESS = "Provocação! %s usou %s em %s.",
 			TAUNT_MISSED = "Provocação falhou! %s usou %s em %s e errou.",
@@ -524,9 +663,27 @@ ns.MESSAGE_LANGUAGES = {
 		name = "Русский",
 		nova = "Вредный маг! Ваше {spell} заморозило пачку вне досягаемости танка. Приберегите его на крайний случай.",
 		parry = "Вредная мартышка! Встаньте за цель {target}: парирование ускоряет босса, и танк получает больше урона.",
-		pet = "Вредный питомец {pet}: {spell} на {target}. ПКМ по кнопке выключит автокаст.",
+		pet = "Вредный питомец {pet}: {spell} на {target}. ПКМ выключит автокаст.",
 		petAoeTarget = "всех вокруг",
 		shield = "Вредный жрец! Прошу не накладывать {spell} на {tank}: щит мешает танку копить ярость.",
+		classes = {
+			WARRIOR = "Воин",
+			PALADIN = "Паладин",
+			HUNTER = "Охотник",
+			ROGUE = "Разбойник",
+			PRIEST = "Жрец",
+			SHAMAN = "Шаман",
+			MAGE = "Маг",
+			WARLOCK = "Чернокнижник",
+			DRUID = "Друид",
+		},
+		classesFemale = {
+			HUNTER = "Охотница",
+			ROGUE = "Разбойница",
+			PRIEST = "Жрица",
+			SHAMAN = "Шаманка",
+			WARLOCK = "Чернокнижница",
+		},
 		sent = {
 			TAUNT_SUCCESS = "Провокация! %s: %s на %s.",
 			TAUNT_MISSED = "Провал провокации! %s: %s на %s, промах.",
@@ -584,9 +741,20 @@ ns.MESSAGE_LANGUAGES = {
 		name = "简体中文",
 		nova = "捣蛋法师！你的 {spell} 把怪物冻在了坦克够不着的地方。请把它留到紧急时刻再用。",
 		parry = "捣蛋招架猴！请站到 {target} 背后；每次招架都会让首领攻击得更快，让坦克承受更多伤害。",
-		pet = "捣蛋宠物！你的宠物 {pet} 使用了 {spell}，目标 {target}。右键点击该技能即可关闭自动施放。",
+		pet = "捣蛋宠物！{pet} 使用了 {spell}，目标 {target}。右键点击该技能可关闭自动施放。",
 		petAoeTarget = "周围的所有敌人",
 		shield = "捣蛋牧师！请尽量别把 {spell} 套在 {tank} 身上。这个技能会让坦克无法获得怒气。",
+		classes = {
+			WARRIOR = "战士",
+			PALADIN = "圣骑士",
+			HUNTER = "猎人",
+			ROGUE = "潜行者",
+			PRIEST = "牧师",
+			SHAMAN = "萨满祭司",
+			MAGE = "法师",
+			WARLOCK = "术士",
+			DRUID = "德鲁伊",
+		},
 		sent = {
 			TAUNT_SUCCESS = "嘲讽！%s 使用 %s，目标 %s。",
 			TAUNT_MISSED = "嘲讽失败！%s 使用 %s，目标 %s，未命中。",
@@ -644,9 +812,20 @@ ns.MESSAGE_LANGUAGES = {
 		name = "繁體中文",
 		nova = "搗蛋法師！你的 {spell} 把怪凍在坦克搆不著的地方。請把它留到緊急時刻再用。",
 		parry = "搗蛋招架猴！請站到 {target} 的背後；每次招架都會讓首領攻擊得更快，讓坦克承受更多傷害。",
-		pet = "搗蛋寵物！你的寵物 {pet} 使用了 {spell}，目標 {target}。右鍵點擊該技能即可關閉自動施放。",
+		pet = "搗蛋寵物！{pet} 使用了 {spell}，目標 {target}。右鍵點擊該技能可關閉自動施放。",
 		petAoeTarget = "周圍的所有敵人",
 		shield = "搗蛋牧師！請避免把 {spell} 施放在 {tank} 身上。這個技能會讓坦克拿不到怒氣。",
+		classes = {
+			WARRIOR = "戰士",
+			PALADIN = "聖騎士",
+			HUNTER = "獵人",
+			ROGUE = "盜賊",
+			PRIEST = "牧師",
+			SHAMAN = "薩滿",
+			MAGE = "法師",
+			WARLOCK = "術士",
+			DRUID = "德魯伊",
+		},
 		sent = {
 			TAUNT_SUCCESS = "嘲諷！%s 使用 %s，目標 %s。",
 			TAUNT_MISSED = "嘲諷失敗！%s 的 %s 未命中 %s。",
@@ -747,6 +926,23 @@ end
 ]]
 function ns.GetSentString(key)
 	return Language().sent[key] or ns.L[key]
+end
+
+--[[
+    A class name in the language other players read. When that is the client's
+    own, the client's names (ns.ClassName) win, so the line can't disagree with
+    the game. sex 3 reads the female form where one differs. A class the table
+    doesn't list falls back to the client's name.
+]]
+function ns.GetSentClassName(class, sex)
+	local locale = ns.GetMessageLanguage()
+	if locale == GetLocale() then
+		return ns.ClassName(class, sex)
+	end
+	local language = Language(locale)
+	return (sex == 3 and language.classesFemale and language.classesFemale[class])
+		or (language.classes and language.classes[class])
+		or ns.ClassName(class, sex)
 end
 
 --[[

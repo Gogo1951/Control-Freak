@@ -121,8 +121,8 @@ Handler signatures are long and positional on purpose: a table would allocate on
 
 - Arguments reach `ns:Alert` as parts (`ns.PlayerPart`, `SpellPart`, `TargetPart`, `LocalePart`), rendered rich for the print and plain for chat. `ns.RenderAlertPart` is exported for Diagnostics.
 - **Two languages per line**: prints read `ns.L` (client language); sent lines and whispers read `ns.GetSentString` / `ns.GetDefaultWhisper` in `profile.messageLanguage` (`Data/Message-Languages.lua`, which loads every language because AceLocale loads only the client's). `LocalePart` exists so a seat, seconds, dispel type or stand-in follows the same split.
-- Brand last: `ns.BuildAlertLine` for prints, `SignOff` for chat; the closing period (or `。`) is trimmed.
-- 255 bytes (`ns.CHAT_MESSAGE_MAX_LENGTH`): overflow drops the sign-off, then `SafeCutLength` cuts at the last point with no open escape and no half-written character, or sends nothing.
+- Brand last: `ns.BuildAlertLine` for prints; `SignOff` for chat, which also leads with `ns.TARGET_MARKER` (`{rt7}`, Cross): `{rt7} Body // Control Freak`. The closing period (or `。`) is trimmed.
+- 255 bytes (`ns.CHAT_MESSAGE_MAX_LENGTH`): overflow drops the marker and sign-off, then `SafeCutLength` cuts at the last point with no open escape and no half-written character, or sends nothing.
 
 ### Whispers
 
@@ -173,7 +173,7 @@ Handler signatures are long and positional on purpose: a table would allocate on
 
 - **New registered event**: `ns.EVENT_NAMES` (both lists if both flavors) + `ns:On<Event>` in its file; a firehose also goes in `ns.DIAGNOSTIC_EVENT_EXCLUDE` with a `ns:LogEventNow` write-back.
 - **New alert section**: `WhoseAlertDefaults` in `Data/Default-Settings.lua`, `_HEADER`/`_ENABLE`/`_DESC`/`_MINE`/`_OTHERS` and the format in `Locales/`, the format in every `sent` table in `Data/Message-Languages.lua`, `ALERT_FORMATS` in `Diagnostics/Manifests.lua`, `ns.AddWhoseAlertSection` call, `ns:Alert` call.
-- **New row key**: panel `rows`, `WhoseAlertDefaults` 4th argument, handler `rowKey`, `ROW_KEYS` in `Features/Core.lua`, `SECTION_ROW_KEYS` in `Diagnostics/Manifests.lua`.
+- **New row key**: panel `rows`, `WhoseAlertDefaults` 4th argument, handler `rowKey`, `SECTION_ROW_KEYS` in `Diagnostics/Manifests.lua`.
 - **New feature tab**: `ns.FEATURE_KEYS`, `ns.FEATURE_SCOPE_OPTIONS`, `ns.OPTIONS_REGISTRY`, a group's `features` in `Data/Data.lua`; `FeatureDefaults`; feature and options files in every TOC; `Register` in `Options/Options.lua`; `ns.FEATURE_CAPTION_KEYS` and `FEATURE_ICONS` in `Options/Options-General.lua`; `TAB_*` and the group's `*_MINIMAP_SUMMARY` in `Locales/`.
 - **New Tanking Tool**: `ns.TANKING_TOOLS`, `ns.OPTIONS_REGISTRY`, `ns.Build<registry>Options`.
 - **New whisper**: `ns.WHISPER_KINDS`, `ns.WHISPER_PATHS`, a default per language in `ns.MESSAGE_LANGUAGES`, `whisperMessage` default, `WHISPER_TOKENS` in Manifests.
@@ -183,7 +183,7 @@ Handler signatures are long and positional on purpose: a table would allocate on
 
 ## Saved Variables
 
-- `ControlFreakDB` (`ns.SAVED_VARIABLES_NAME`), AceDB-3.0, created on `PLAYER_LOGIN`. Every setting, Parry Monkey's count, migration flags; `sv.messageLanguageMigrated` sits at the root.
+- `ControlFreakDB` (`ns.SAVED_VARIABLES_NAME`), AceDB-3.0, created on `PLAYER_LOGIN`. Every setting, Parry Monkey's count; `sv.messageLanguageMigrated` sits at the root.
 - **Model: Simple** (`AceDB:New(..., true)`): one `Default` profile, everything in `ns.db.profile`, `ns.db.global` unused. Reset Profile clears everything: mini-map position, ignored abilities, taunt kinds, whisper texts, message language, the Parry Monkey count. New settings go in `profile`.
 - No default-list seeding: `ignoredSpells` and `tauntKinds` are diff maps against the data, shipping empty, never refilled.
 - `PruneOtherClientCharacters` runs right after `AceDB:New`; not a migration.
@@ -191,8 +191,6 @@ Handler signatures are long and positional on purpose: a table would allocate on
 ### Migration Chain
 
 1. `MigrateMessageLanguage` (remove after 2026-12-27): before `AceDB:New`, on the raw table, once per account. A profile with a whisper on or any row announcing gets the client locale and that language's whisper defaults.
-2. `MigrateParries` (remove after 2026-11-27), top of `ns:ApplyProfile`: Tanking Tools' Parries into Bad Parry Monkeys; `parriesMigrated` flag.
-3. `MigrateRowOutputs` (remove after 2026-11-27), after it: `{ enabled, output }` rows to `{ print, announce }`.
 
 Older shape changes shipped with no bridge (maintainer's call); their stale keys stay unread until a reset.
 
@@ -207,7 +205,7 @@ Older shape changes shipped with no bridge (maintainer's call); their stale keys
 - **Starting a cooldown before the gates**: a filtered event swallows the next real one. Whispering handlers call `ns:PassesAlertGates` first; Incapacitated and Tank Deaths resolve the row destination first.
 - **Reading `row.print` as "will show"**: ask `ns.ResolveAlertDestination`.
 - **Comparing names in the election**: `CHAT_MSG_ADDON` gives `Name-Realm`, own-name APIs drop the realm; the echo filter fails. Compare GUIDs.
-- **Sending a sent line through `ns.L`**: it goes out in the client's language, not Send Messages In. Sent text uses `ns.GetSentString` or a `LocalePart`.
+- **Sending a sent line through `ns.L`**: it goes out in the client's language, not Send Messages In. Sent text uses `ns.GetSentString`, a `LocalePart`, or a `ClassPart` for a class name.
 - **Changing an enUS sent string without `Data/Message-Languages.lua`**: other players keep reading the old words; English players too, since `enUS` has its own `sent` row.
 - **`control` on a targeted section**: overwritten by the Against ladder. Use `captionRow`.
 - **A `groupHasTank` default on a tab that doesn't ask it**: gates the tab on an invisible switch.

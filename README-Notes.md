@@ -25,5 +25,5 @@
 ### Send Messages In covers announced lines
 
 - **Departs from:** MESSAGES → Editable Messages, where Send Messages In is the language of the whispers alone.
-- **Instead:** every line Control Freak announces to party, raid or instance chat goes out in the Send Messages In language too, with the words from our own locale that it carries, while the player's own prints stay in the client's language. Spell, item, mob and player names stay the client's. Maintainer's pick, UX Review 2026-11-27.
+- **Instead:** every line Control Freak announces to party, raid or instance chat goes out in the Send Messages In language too, with the words from our own locale that it carries, while the player's own prints stay in the client's language. Spell, item, mob and player names stay the client's; class names follow Send Messages In (issue #29). Maintainer's pick, UX Review 2026-11-27.
 - **Why:** the setting is the language other players read, and they read the announced lines as much as the whispers.

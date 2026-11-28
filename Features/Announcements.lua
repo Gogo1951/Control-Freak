@@ -145,12 +145,15 @@ local function GetPartyChatChannel()
 	return nil
 end
 
+local MARKER_PREFIX = ns.TARGET_MARKER .. " "
+
 local function SignOffSuffix()
 	return " // " .. ns.GetSentString("ADDON_SHORT_NAME")
 end
 
+-- Every sent line, group or whisper: "{rt7} Body // Control Freak".
 local function SignOff(body)
-	return TrimClosingPeriod(body) .. SignOffSuffix()
+	return MARKER_PREFIX .. TrimClosingPeriod(body) .. SignOffSuffix()
 end
 
 -- Sent lines read Send Messages In (Data/Message-Languages.lua); the print reads ns.L.
@@ -273,7 +276,7 @@ function ns:BuildSavedWhisper(kind, values)
 	return ns:BuildWhisper(kind, ns.GetWhisperSettings(kind).whisperMessage, values)
 end
 
--- A default can still overrun with a long name, and the client drops an over-long line silently: sign-off goes first, then a safe cut, as in ns:Announce.
+-- A default can still overrun with a long name, and the client drops an over-long line silently: marker and sign-off go first, then a safe cut, as in ns:Announce.
 function ns:SendWhisper(target, message)
 	if not target or not message then
 		return
@@ -281,6 +284,9 @@ function ns:SendWhisper(target, message)
 	local suffix = SignOffSuffix()
 	if #message > ns.CHAT_MESSAGE_MAX_LENGTH and string_sub(message, -#suffix) == suffix then
 		message = string_sub(message, 1, #message - #suffix)
+		if string_sub(message, 1, #MARKER_PREFIX) == MARKER_PREFIX then
+			message = string_sub(message, #MARKER_PREFIX + 1)
+		end
 	end
 	if #message > ns.CHAT_MESSAGE_MAX_LENGTH then
 		local length = SafeCutLength(message, ns.CHAT_MESSAGE_MAX_LENGTH)
@@ -321,6 +327,11 @@ function ns.LocalePart(key, ...)
 	return { kind = "locale", key = key, n = select("#", ...), ... }
 end
 
+-- A class name: the print reads the client's, the sent line reads Send Messages In.
+function ns.ClassPart(class, sex)
+	return { kind = "class", class = class, sex = sex }
+end
+
 local function RenderPart(part, rich)
 	if type(part) ~= "table" then
 		return part
@@ -353,6 +364,13 @@ local function RenderPart(part, rich)
 			return string_format(word, unpack(part, 1, part.n))
 		end
 		return word
+	end
+
+	if part.kind == "class" then
+		if rich then
+			return ns.ClassName(part.class, part.sex)
+		end
+		return ns.GetSentClassName(part.class, part.sex)
 	end
 
 	return tostring(part)

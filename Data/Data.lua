@@ -351,6 +351,9 @@ ns.RAID_ICONS = {
 	"Interface\\TargetingFrame\\UI-RaidTargetingIcon_8", -- Skull
 }
 
+-- Leads every line sent to other players (Cross); prints carry none.
+ns.TARGET_MARKER = "{rt7}"
+
 -- Molten Core and Blackwing Lair bosses for the Example lines; locale keys, since each client names them differently.
 ns.SAMPLE_BOSSES = {
 	L["SAMPLE_BOSS_LUCIFRON"],
