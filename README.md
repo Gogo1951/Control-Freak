@@ -6,7 +6,7 @@ Combat announcer for taunts, interrupts, fears, tank deaths, bad pets, parries, 
 
 ### Monitoring
 
-<img width="800" src="https://github.com/user-attachments/assets/80215a1a-26a7-4f6a-888a-9bb70e3cfd26" />
+<img width="800" alt="README-Infographic-Monitoring" src="https://github.com/user-attachments/assets/2dd28df3-d4b7-4d28-a9d8-2df68bbae296" />
 
 * **Taunts, Fears, & Interrupts** // Know whose taunt grabbed the mob, whose fear just scattered the pull, and who shut down the cast before it landed.
 * **Incapacitated & Tank Deaths** // Call out dangerous stuns, fears, silences, and other loss-of-control effects with the spell, and dispel type. Get an immediate warning when a tank goes down.
