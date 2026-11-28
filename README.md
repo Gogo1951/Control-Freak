@@ -23,6 +23,8 @@ Combat announcer for taunts, interrupts, fears, tank deaths, bad pets, parries, 
 
 ### Naughty List
 
+<img width="800" alt="README-Infographic-Naughty-List" src="https://github.com/user-attachments/assets/f1e689cc-63c3-41a5-b5c0-430fae5f834e" />
+
 * **Catch the Culprits** // Catch pets left on taunt, shields that starve a rage tank, novas that strand the pull, and parry monkeys in front of the boss.
 * **Polite Whispers** // A polite whisper can set them straight.
 * **Own Your Parries** // Get parried by a raid boss and your group hears your confession, with a running count.
@@ -33,6 +35,8 @@ Combat announcer for taunts, interrupts, fears, tank deaths, bad pets, parries, 
 > **Pet Taunts a Boss, Message To Spek:** Naughty Pet! Your pet Fluffy used [Growl] on Baron Geddon. Right-click the ability to turn off auto-cast // Control Freak
 
 ### Tanking Tools
+
+<img width="800" alt="README-Infographic-Tanking-Tools" src="https://github.com/user-attachments/assets/152e28f8-c66e-40a4-a1c0-649a56f64a7f" />
 
 * **Cold Openers** // Find out when your opening ability is dodged, parried, or missed in the first seconds of a pull, while there's still time to win the threat back.
 * **Armor Debuffs** // See how long the group took to strip a boss's armor, so you know exactly when to open up.
