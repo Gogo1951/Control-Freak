@@ -77,7 +77,7 @@ The menu shows what's on, switches All Alerts, each group and each feature on or
 
 🟢 Burning Crusade Anniversary // 2.5.6
 
-🔴 World of Warcraft: Forever // 1.60.1
+🟡 World of Warcraft: Forever // 1.60.1
 
 🟢 World of Warcraft: Season of Discovery // 1.15.9
 
