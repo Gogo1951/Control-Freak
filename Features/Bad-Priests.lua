@@ -1,57 +1,27 @@
 local _, ns = ...
 
 --[[
-    Bad Priests, its own tab.
+    Bad Priests: a shield absorbs the damage that gives a rage tank its rage.
+    True on Era and TBC only, so the ability is absent from the Wrath folder and
+    later and the section can never fire there.
 
-    A druid or warrior holds threat with rage, and rage comes from damage taken.
-    Damage a shield absorbs generates none, so a well-meant Power Word: Shield
-    starves the tank of the resource they tank with. That is true on Classic Era
-    and Burning Crusade and not on later versions, which is why the ability is
-    absent from the Wrath folder and every later one: the ids are never
-    registered there and the section can never fire.
-
-    Four gates, cheapest first.
-
-      class    the target has to be a rage tank at all. A priest shielding a
-               paladin or a mage is nobody's problem.
-      tanking  ns.FindTankUnit, the same seat test the scope gates read: Main
-               Tank in a raid, the group finder's TANK role in a party. A feral
-               druid in cat form is not tanking and does not want telling.
-      combat   a shield on a tank who is not in combat yet is a pre-bubble
-               before the pull, which is common and harmless, a maintainer
-               decision.
-      health   a shield on somebody about to die is the right call, so the
-               warning goes quiet below the line the player picked.
-
-    selfOnly narrows all of it to the player. Ticked, the shield has to have
-    landed on them and they have to be the rage tank; unticked, anybody in the
-    group who is tanking as one of those classes counts.
+    Gates, cheapest first: class (a rage tank), tanking (ns.FindTankUnit, the
+    scope gates' seat test; a cat-form druid isn't tanking), combat (a pre-bubble
+    before the pull is harmless, a maintainer decision), health (a shield on
+    someone about to die is right, so quiet below the picked line). selfOnly
+    narrows all of it to the player.
 ]]
 
---[[
-    The report is the group's, told to the player, so ns:Alert is handed the
-    player's own affiliation rather than the caster's: the section draws one row
-    and every warning has to file under it, whoever did the shielding. The
-    caster is still required to be in the group -- the ability dispatch in
-    Features/Combat-Log.lua checks that before this runs.
-]]
+-- Filed under the player's own affiliation, not the caster's: the section draws one row and every warning goes under it. Combat-Log already required the caster in the group.
 local REPORT_AS = COMBATLOG_OBJECT_AFFILIATION_MINE
 
---[[
-    casterGUID -> GetTime() of the last warning about them. One cooldown covers
-    the print, the sound, the announce and the whisper: a healer shielding on
-    cooldown must not fill the tank's window.
-]]
+-- casterGUID -> GetTime() of the last warning; one cooldown covers print, sound, announce and whisper.
 local lastWarning = {}
 
 ns.stateResets[#ns.stateResets + 1] = function()
 	wipe(lastWarning)
 end
 
---[[
-    Whether this shield landed somewhere worth complaining about. Returns the
-    unit token of the tank it landed on, or nil.
-]]
 local function FindRageTank(settings, destGUID)
 	if not destGUID then
 		return nil
@@ -69,10 +39,7 @@ local function FindRageTank(settings, destGUID)
 	return ns.FindTankUnit(destGUID)
 end
 
---[[
-    The raid mark is not read: the shield lands on a friendly tank, and a mark on
-    a group member is not what the marked-target override is for.
-]]
+-- The raid mark isn't read: the shield lands on a friendly tank, not what the marked-target override is for.
 function ns:HandleBadPriest(
 	feature,
 	sourceGUID,
@@ -89,10 +56,7 @@ function ns:HandleBadPriest(
 		return
 	end
 
-	--[[
-	    Never warn about your own shield on yourself: a priest is not a rage tank,
-	    so this only fires when somebody has hand-cast it on their own character.
-	]]
+	-- Only a hand-cast on one's own character gets here (a priest isn't a rage tank).
 	if sourceGUID == destGUID then
 		return
 	end
@@ -111,21 +75,13 @@ function ns:HandleBadPriest(
 		return
 	end
 
-	--[[
-	    The threshold is a percentage and zero means "Always", so the comparison
-	    is against the number the player picked rather than a stored fraction.
-	]]
+	-- The threshold is a percentage; zero means Always.
 	local threshold = ns.ResolveChoice(settings.health, ns.SHIELD_HEALTH_THRESHOLDS, ns.SHIELD_HEALTH_THRESHOLD_DEFAULT)
 	if threshold > 0 and (UnitHealth(unit) / maxHealth) * 100 < threshold then
 		return
 	end
 
-	--[[
-	    No enemy guid to hand the target filter: a shield lands on a friendly
-	    tank, so there is nothing here to classify and the section is drawn
-	    noTarget. nil lets the alert through rather than asking whether a player
-	    is a raid boss.
-	]]
+	-- Nothing to classify (noTarget section): nil lets the alert through.
 	if not ns:PassesAlertGates(settings, REPORT_AS, nil, nil) then
 		return
 	end
@@ -146,17 +102,12 @@ function ns:HandleBadPriest(
 
 	ns.LogWhisperStep("decide (whisper, caster)", settings.whisper, sourceName)
 
-	--[[
-	    Never whisper yourself, the way the parry warning does not: a player who
-	    shielded their own character is reading the print already.
-
-	    The whisper rides the same election as Bad Pets' and Parry's, so a raid
-	    with four Control Freak users sends the healer one note rather than four.
-	]]
+	-- Never whisper yourself; you're reading the print already.
 	if settings.whisper and sourceName and not ns.IsMineSource(sourceFlags) then
-		ns:QueueGroupWhisper("shield", sourceGUID, sourceName, "SHIELD_WHISPER", {
-			ns.GetSpellDisplay(spellId, spellName),
-			ns.ShortName(destName),
+		ns:QueueGroupWhisper("shield", sourceGUID, sourceName, {
+			name = ns.ShortName(sourceName),
+			spell = ns.GetSpellDisplay(spellId, spellName, ns.GetSentString("UNKNOWN_SPELL")),
+			tank = ns.ShortName(destName, ns.GetSentString("UNKNOWN_SOURCE")),
 		})
 	end
 end

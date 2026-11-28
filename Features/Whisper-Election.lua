@@ -1,32 +1,19 @@
 local _, ns = ...
 
 --[[
-    Whisper election, shared by every feature that tells somebody off.
-
-    Four people running Control Freak in the same raid would otherwise send the
-    same hunter four identical whispers in the same second, which is how an add-on
-    gets uninstalled by a whole group. Each client bids a random priority,
-    broadcasts it, and holds its whisper for a beat; a client that hears a higher
-    bid drops its own. The highest bid sends, so exactly one whisper goes out
-    however many of us are watching.
-
-    The trap: a client receives its own broadcast. Left unfiltered it ties with
-    itself, stands down, and nobody whispers at all -- and grouped is the only
-    state where there is anybody to whisper, so the feature never fires.
-
-    The bid therefore carries the sender's player guid and is dropped on a match
-    before any comparison. A guid rather than a name: CHAT_MSG_ADDON reports its
-    sender as "Name-Realm" while the client's own name APIs drop the realm on your
-    own character, so the two never compare equal and the filter silently fails.
-
-    The wire format is kind:id:priority:senderGUID, split on ":" -- which is why
-    kind is a bare word and id is a guid, neither of which can contain one. kind
-    keeps two features from colliding on the same subject: a pet and the player it
-    belongs to are different whispers about different things.
-
-    A bid heard before this client queues its own is kept for one election
-    delay and wins the same way, since the clients do not see the event at
-    exactly the same moment.
+    Whisper election: each client bids a random priority, broadcasts it, and
+    holds its whisper for a beat; a client hearing a higher bid drops its own, so
+    one whisper goes out however many clients watch.
+    Trap: a client receives its own broadcast, ties with itself and stands down,
+    so nobody whispers. The bid carries the sender's player guid and is dropped
+    on a match; a guid, not a name, because CHAT_MSG_ADDON reports "Name-Realm"
+    while the own-name APIs drop the realm.
+    Wire format kind:id:priority:senderGUID, split on ":" (kind is a bare word
+    and id a guid, neither can contain one); kind keeps a pet's and its owner's
+    whispers apart. A bid heard before this client queues is kept for one delay
+    and wins the same way.
+    The bid carries no text: each client builds its own first, and one with empty
+    text never bids, or it could win and leave the whisper unsent.
 ]]
 local pending = {}
 
@@ -45,16 +32,7 @@ local function Beats(priority, senderGUID, otherPriority, otherGUID)
 	return priority > otherPriority or (priority == otherPriority and senderGUID > otherGUID)
 end
 
---[[
-    The election is the most opaque thing the add-on does: it decides in silence,
-    a second after the fact, in another client's code as much as this one's. Its
-    steps are written into the diagnostics event log so a "no whisper arrived"
-    report answers itself, naming the target string verbatim rather than the
-    shortened form the alert prints.
-
-    Callers pass raw values and a constant label, never a built string: off has to
-    mean off, and the boolean is read before any work happens.
-]]
+-- Steps go to the diagnostics log so a "no whisper arrived" report answers itself. Callers pass raw values and a constant label, never a built string: off has to mean off.
 function ns.LogWhisperStep(step, ...)
 	if ns.diagnostics and ns.diagnostics.logging and ns.LogEventNow then
 		ns:LogEventNow("WHISPER_ELECTION", step, ...)
@@ -62,15 +40,18 @@ function ns.LogWhisperStep(step, ...)
 end
 
 --[[
-    kind      a bare word naming the feature, so two features never collide
-    id        the guid the whisper is about, which is what the election is keyed on
-    target    who receives it, as the caller has the name: the combat log's, or
-              GetUnitName(unit, true) in Bad Pets, carrying a realm only for a
-              player from another realm
-    formatKey the locale line to send
-    args      that line's arguments, already rendered to plain strings
+    kind: a bare word naming the feature and the whisper. id: the guid the
+    election is keyed on. target: the name as the caller has it (the combat log's,
+    or GetUnitName(unit, true) in Bad Pets), with a realm only for another
+    realm's player. values: token fills (ns.FillWhisper in Announcements.lua).
 ]]
-function ns:QueueGroupWhisper(kind, id, target, formatKey, args)
+function ns:QueueGroupWhisper(kind, id, target, values)
+	local message = ns:BuildSavedWhisper(kind, values)
+	if not message then
+		ns.LogWhisperStep("no text, nothing to send (kind)", kind)
+		return
+	end
+
 	local key = kind .. ":" .. id
 	local priority = math.random(1, 10000)
 
@@ -87,7 +68,7 @@ function ns:QueueGroupWhisper(kind, id, target, formatKey, args)
 		end
 	end
 
-	pending[key] = { priority = priority, target = target, formatKey = formatKey, args = args }
+	pending[key] = { priority = priority, target = target, message = message }
 
 	local channel = ns:GetGroupChatChannel()
 	if channel then
@@ -108,7 +89,7 @@ function ns:QueueGroupWhisper(kind, id, target, formatKey, args)
 			return
 		end
 		ns.LogWhisperStep("sending (target)", bid.target)
-		ns:Announce("WHISPER", bid.target, bid.formatKey, unpack(bid.args))
+		ns:SendWhisper(bid.target, bid.message)
 	end)
 end
 
@@ -117,10 +98,7 @@ function ns:OnChatMsgAddon(prefix, message, channel, sender)
 		return
 	end
 
-	--[[
-	    Written in by hand because CHAT_MSG_ADDON is excluded from the log: it
-	    carries every add-on's traffic, and only this prefix is Control Freak's.
-	]]
+	-- Written by hand: CHAT_MSG_ADDON is excluded from the log (every add-on's traffic), and only this prefix is Control Freak's.
 	if ns.diagnostics and ns.diagnostics.logging and ns.LogEventNow then
 		ns:LogEventNow("CHAT_MSG_ADDON", prefix, message, channel, sender)
 	end
@@ -152,10 +130,6 @@ function ns:OnChatMsgAddon(prefix, message, channel, sender)
 		return
 	end
 
-	--[[
-	    Equal bids break on the sender's guid, so both clients stand down the same
-	    way and exactly one whisper goes out.
-	]]
 	if Beats(priority, senderGUID, bid.priority, ns.playerGUID or "") then
 		pending[key] = nil
 		ns.LogWhisperStep("stand down (theirs, ours)", priority, bid.priority)

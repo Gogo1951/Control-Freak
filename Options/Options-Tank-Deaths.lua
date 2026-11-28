@@ -1,6 +1,7 @@
 local _, ns = ...
 
 local L = ns.L
+local Kit = ns.OptionsKit
 
 local function Feature()
 	return ns.db.profile.tankDeaths
@@ -10,12 +11,7 @@ local function Section()
 	return ns.db.profile.tankDeaths.alert
 end
 
---[[
-    The nine classes sorted by the name this client shows, so the list reads
-    alphabetically in the player's own language rather than in English -- German
-    puts Jäger before Krieger, Spanish puts Brujo near the top. Built once at
-    file scope: the class names do not change during a session.
-]]
+-- Sorted by this client's class names so the list reads alphabetically in the player's language (German puts Jäger before Krieger). Built once: names do not change in a session.
 local classRows = {}
 for _, class in ipairs(ns.DEATH_CLASSES) do
 	classRows[#classRows + 1] = { class = class, name = ns.ClassName(class) }
@@ -24,11 +20,7 @@ table.sort(classRows, function(a, b)
 	return a.name < b.name
 end)
 
---[[
-    Class-coloured, and the colour is decoration rather than the label: the row
-    beside it says the class in words, because a colour is not readable to
-    everybody and two of the nine are close enough to argue about at a glance.
-]]
+-- The color is decoration; the row says the class in words because color is not readable to everybody.
 local function ClassLabel(row)
 	local hex = ns.CLASS_COLORS[row.class]
 	if hex then
@@ -38,33 +30,16 @@ local function ClassLabel(row)
 end
 
 --[[
-    One alert and one list, and the split between them is the design:
-
-      Tank Deaths is the ALERT, drawn as the block every other tab draws and
-      bent the way Fears is: a death names no mob, so there is no target ladder
-      beside the switch and no marked-targets row. It keeps the whose rows, so
-      your own death and other tanks' deaths can each go to their own place.
-
-      Deaths by Class is the LOG. Nine rows, no sounds and no destination: a
-      watch list somebody keeps for themselves, and nine classes with a sound
-      each plays a wipe as a drum solo.
-
-    The class list is plain sub-option rows rather than a section, so it carries
-    no switch of its own. The rows ARE the switches, and a header with one box
-    under it that only enables more boxes is a step nobody needs.
+    An ALERT bent like Fears (a death names no mob: no ladder, no marked row, whose
+    rows kept) plus a LOG of nine class rows with no sounds or destination: nine
+    class sounds would play a wipe as a drum solo. The rows ARE the switches, so no
+    section switch above them.
 ]]
 function ns.BuildTankDeathsOptions()
 	local args = {}
 	local hidden = ns.AddFeatureScope(args, Feature, "TANK_DEATHS_SUMMARY", "TANK_DEATHS_ENABLE", 1, "tankDeaths")
 
-	--[[
-	    Both rows carry tooltips of their own, because the shared pair describes
-	    casts and neither row here reports one. Both ship printing;
-	    Data/Default-Settings.lua says why.
-
-	    The Example names the player: My Death is the row a player reads first,
-	    and the line it shows them is their own.
-	]]
+	-- Own tooltips since the shared pair describes casts. Both ship printing (Data/Default-Settings.lua says why). The Example names the player: My Death is the row read first.
 	ns.AddWhoseAlertSection(args, "alert", Section, 20, hidden, {
 		headerKey = "TANK_DEATHS_ALERT_HEADER",
 		enableKey = "TANK_DEATHS_ALERT_ENABLE",
@@ -85,49 +60,33 @@ function ns.BuildTankDeathsOptions()
 	--------------------------------------------------------------------------------
 
 	ns.AddGatedHeader(args, "byClass", "TANK_DEATHS_CLASS_HEADER", 40, hidden, true)
-	args.byClassDesc = {
-		type = "description",
-		name = L["TANK_DEATHS_CLASS_DESC"],
-		fontSize = "medium",
-		order = 43,
-		hidden = hidden,
-	}
-	args.byClassDescSpace = ns.OptionsSpacer(44, hidden)
+	args.byClassDesc = Kit.Desc(L["TANK_DEATHS_CLASS_DESC"], 43, hidden)
+	args.byClassDescSpace = Kit.Spacer(44, hidden)
 
-	--[[
-	    Orders step by tenths: nine whole steps from here would run straight
-	    through the sample below.
-	]]
+	-- Orders step by tenths: nine whole steps would run through the sample below.
 	for index, row in ipairs(classRows) do
 		local class = row.class
-		args["class" .. class] = ns.OptionsSubRow(45 + index / 10, hidden, {
-			[class] = {
-				type = "toggle",
-				name = ClassLabel(row),
-				desc = string.format(L["TANK_DEATHS_CLASS_ROW_DESC"], row.name),
-				width = ns.OPTIONS_SUB_LABEL_WIDTH,
-				order = 1,
-				get = function()
-					return Feature().classes[class]
-				end,
-				set = function(_, value)
-					Feature().classes[class] = value
-				end,
-			},
+		args["class" .. class] = Kit.SubToggleRow(45 + index / 10, hidden, {
+			type = "toggle",
+			name = ClassLabel(row),
+			desc = string.format(L["TANK_DEATHS_CLASS_ROW_DESC"], row.name),
+			get = function()
+				return Feature().classes[class]
+			end,
+			set = function(_, value)
+				Feature().classes[class] = value
+				ns.RefreshSettings()
+			end,
 		})
 	end
 
-	args.classSampleSpace = ns.OptionsSpacer(47, hidden)
-	args.classSample = {
-		type = "description",
-		name = ns.RenderSample({
+	-- Built every time the panel draws, as every other Example is.
+	args.classSample = Kit.Example(47, hidden, function()
+		return ns.RenderSample({
 			key = "TANK_DEATHS_CLASS_LINE",
 			args = { ns.ClassName("WARLOCK"), ns.SampleOther("WARLOCK") },
-		}, "PRINT"),
-		fontSize = "medium",
-		order = 48,
-		hidden = hidden,
-	}
+		}, "PRINT")
+	end)
 
 	return {
 		type = "group",

@@ -2,7 +2,7 @@ local _, ns = ...
 
 local bit_band = bit.band
 
--- Wiped and refilled by ns.BuildAbilityIndex, so this alias stays pointed at the live table.
+-- Alias of the live table: ns.BuildAbilityIndex wipes it, never replaces it.
 local ABILITY_MAP = ns.ABILITY_MAP
 
 --------------------------------------------------------------------------------
@@ -14,10 +14,7 @@ local SWING_SUBEVENTS = {
 	SWING_MISSED = true,
 }
 
---[[
-    The three sub-events an armor debuff moves through. REFRESH is absent: at the
-    top stack it fires on every reapplication, and none of them is a new stack.
-]]
+-- REFRESH is absent: at the top stack it fires on every reapplication, none a new stack.
 local ARMOR_SUBEVENTS = {
 	SPELL_AURA_APPLIED = true,
 	SPELL_AURA_APPLIED_DOSE = true,
@@ -25,14 +22,10 @@ local ARMOR_SUBEVENTS = {
 }
 
 --[[
-    Cold Openers (a Tanking Tool) and Bad Parry Monkeys (a Naughty List tab)
-    both key off an avoided attack, so one dispatch reads the event and hands
-    each the shape it wants, behind its own feature's gate.
-
-    They disagree about auto-attacks, and deliberately. A cold opener is about
-    abilities -- an auto-attack is dodged constantly against a boss and reporting
-    those would bury the specials -- while a parry from a melee DPS standing in
-    front comes mostly FROM auto-attacks, which are the ones worth catching.
+    Cold Openers and Bad Parry Monkeys share this dispatch but disagree about
+    auto-attacks on purpose: a cold opener is about abilities (auto-attacks are
+    dodged constantly and would bury the specials), while a melee DPS's parries
+    come mostly from auto-attacks, the ones worth catching.
 ]]
 local function DispatchMiss(
 	sourceGUID,
@@ -46,10 +39,7 @@ local function DispatchMiss(
 	missType,
 	isSwing
 )
-	--[[
-	    The section switches first: the gates below read the group's tank state,
-	    which is the expensive question, and every miss in the zone reaches here.
-	]]
+	-- Section switches first: the gates below ask the group's tank state, and every miss in the zone reaches here.
 	local profile = ns.db.profile
 	local tankingTools = profile.tankingTools
 	local parryMonkeys = profile.badParryMonkeys
@@ -119,18 +109,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    One AoE taunt lands a separate aura on every mob it hits, all from one
-    caster, so identical timestamp + caster + spell + outcome is the same cast
-    reported again.
-
-    A taunt reported as Single Target adds the mob to the key. Righteous Defense
-    takes up to three mobs in one cast, and a player who picked Single Target
-    for it wants each one named; for a taunt that only ever takes one mob the
-    extra key changes nothing.
-
-    The outcome is part of the key on purpose. Never throttle on source plus
-    spell across a time window: that collapses a cast and the miss that follows
-    it into one event, and every resisted taunt is swallowed.
+    Dedupe key: timestamp + caster + spell + outcome (one AoE taunt lands an
+    aura per mob), plus the mob for a Single Target taunt (Righteous Defense
+    takes up to three, each to be named). Outcome stays in the key: a time-window
+    throttle would merge a cast with its miss and swallow every resist.
 ]]
 local lastTimestamp, lastSourceGUID, lastSpellId, lastOutcome, lastDestGUID
 
@@ -138,36 +120,16 @@ function ns:OnCombatLogEventUnfiltered()
 	local timestamp, subevent, _, sourceGUID, sourceName, sourceFlags, _, destGUID, destName, destFlags, destRaidFlags, spellId, spellName, _, extra, extraName =
 		CombatLogGetCurrentEventInfo()
 
+	-- Returns 15 and 16 are the interrupted spell's id and name (the miss type for SPELL_MISSED). Take the name too: Era reports id 0 for some interrupts.
 	--[[
-	    For SPELL_INTERRUPT the fifteenth and sixteenth returns are the interrupted
-	    spell's id and name; for SPELL_MISSED the fifteenth carries the miss type
-	    instead.
-
-	    Take the name as well as the id. Era reports the id as 0 for some
-	    interrupts, and the name is then the only thing that can name the spell
-	    that was stopped.
-	]]
-	--[[
-	    Incapacitated names the mob that took the player out of the fight, and
-	    C_LossOfControl carries no caster at all. This is the only place that name
-	    is reliable -- the debuff's own sourceUnit is a token, so it resolves only
-	    while the mob happens to be somebody's target or on a name plate -- so the
-	    cast is stamped on the way past and read back a moment later when
-	    LOSS_OF_CONTROL_ADDED fires. Features/Interrupts.lua keeps the spell id
-	    Era omits the same way.
-
-	    A DEBUFF landing on the player, or an interrupt aimed at them: a spell
-	    lockout such as Shield Bash reaches the log as SPELL_INTERRUPT and never
-	    as an aura, so without it the line names no caster. Ahead of the
-	    interrupt branch below, which drops a mob's interrupt on its source gate.
-	    Behind that feature's own switches and one guid comparison: auras land
-	    on the player several times a second in a raid, almost none of them take
-	    control away, and a heal over time overwriting the slot would cost the
-	    fear beside it its caster.
-
-	    Incapacitated is its own feature rather than a Tanking Tool, so this is
-	    the one place in this file reaching outside the tab whose event it is
-	    handling.
+	    C_LossOfControl carries no caster, and the debuff's sourceUnit token
+	    resolves only while the mob is targeted or on a name plate, so the cast is
+	    stamped here and read back when LOSS_OF_CONTROL_ADDED fires. Interrupts
+	    count too: a lockout like Shield Bash is a SPELL_INTERRUPT, never an aura.
+	    Ahead of the interrupt branch, which drops a mob's interrupt on its source
+	    gate. Behind the feature's switches and a guid test: auras land on the
+	    player several times a second, and a HoT overwriting the slot would cost
+	    the fear beside it its caster.
 	]]
 	if
 		destGUID == ns.playerGUID
@@ -180,20 +142,14 @@ function ns:OnCombatLogEventUnfiltered()
 	end
 
 	if subevent == "SPELL_INTERRUPT" then
-		--[[
-		    Mobs interrupt too. This branch returns before the ability path's own
-		    source gate below, so it needs a source gate of its own.
-		]]
+		-- Mobs interrupt too, and this branch returns before the ability path's source gate, so it needs its own.
 		if not ns.IsGroupSource(sourceFlags) then
 			return
 		end
 		if not ns:IsFeatureGateOpen(ns.db.profile.interrupts) then
 			return
 		end
-		--[[
-		    Written in by hand because the raw combat log is excluded from the log,
-		    and these two slots are the ones an interrupt report is read for.
-		]]
+		-- Written by hand: the raw combat log is excluded from the log, and these slots are what an interrupt report reads.
 		if ns.diagnostics and ns.diagnostics.logging and ns.LogEventNow then
 			ns:LogEventNow("COMBAT_LOG_EVENT_UNFILTERED", subevent, sourceName, destName, spellId, extra, extraName)
 		end
@@ -226,29 +182,21 @@ function ns:OnCombatLogEventUnfiltered()
 	end
 
 	--[[
-	    Tank Deaths, which reads a sub-event the rest of this file has no use for
-	    and which carries no tracked ability, so it is handled here rather than
-	    past the lookup below.
-
-	    UNIT_DIED is the only event that reports somebody else's death at the
-	    moment it happens: UNIT_HEALTH arrives late and not for every unit, and
-	    the raid frames are a picture rather than something a handler can hook.
-	    It names no source, so the dead player's own flags travel with it.
+	    Tank Deaths carries no tracked ability, so it's handled before the lookup.
+	    UNIT_DIED is the only event reporting a death as it happens (UNIT_HEALTH
+	    is late and not for every unit); it names no source, so the dead player's
+	    flags travel with it.
 	]]
 	if subevent == "UNIT_DIED" then
 		ns:HandleUnitDeath(destGUID, destName, destFlags)
 	end
 
 	--[[
-	    Cold Opener, Armor Debuffs and Parry read raw combat outcomes rather than a
-	    tracked ability, so they run BEFORE the ability lookup below -- that lookup
-	    drops every spell id the add-on does not own, which is all of theirs.
-
-	    The miss type arrives in a different slot per sub-event: SWING_MISSED has
-	    no spell, so its twelfth return IS the miss type and lands in the spellId
-	    variable; SPELL_MISSED keeps the spell in twelve and puts the miss type in
-	    fifteen. Reading the wrong one silently compares a number to "PARRY" and
-	    the feature never fires.
+	    Cold Opener, Armor Debuffs and Parry read raw outcomes, so they run BEFORE
+	    the ability lookup, which drops every id the add-on doesn't own. The miss
+	    type moves: SWING_MISSED's twelfth return (landing in spellId),
+	    SPELL_MISSED's fifteenth. The wrong slot compares a number to "PARRY"
+	    forever.
 	]]
 	if subevent == "SWING_MISSED" or subevent == "SPELL_MISSED" then
 		local isSwing = subevent == "SWING_MISSED"
@@ -265,10 +213,7 @@ function ns:OnCombatLogEventUnfiltered()
 			isSwing
 		)
 	elseif ARMOR_SUBEVENTS[subevent] then
-		--[[
-		    Switch and spell id first, both table reads: an aura lands on somebody in
-		    the raid several times a second and almost none of them are ours.
-		]]
+		-- Switch and spell id first, both table reads: auras land several times a second and almost none are ours.
 		local tankingTools = ns.db.profile.tankingTools
 		if
 			tankingTools.armor.enabled
@@ -322,11 +267,7 @@ function ns:OnCombatLogEventUnfiltered()
 		outcome = "SUCCESS"
 	end
 
-	--[[
-	    Only a single-target taunt reports a failure. An AoE taunt fires one miss
-	    per immune mob, which is noise rather than information. Single or AoE is
-	    the player's pick on the Taunts tab, not the data's.
-	]]
+	-- An AoE taunt fires one miss per immune mob: noise. Single or AoE is the player's pick, not the data's.
 	if not outcome and subevent == "SPELL_MISSED" and category == "TAUNT" and not ns.IsAoeTaunt(ability) then
 		outcome = "FAIL"
 	end
@@ -335,11 +276,7 @@ function ns:OnCombatLogEventUnfiltered()
 		return
 	end
 
-	--[[
-	    A refresh is not a new shield. A healer keeping one rolling on the tank
-	    reapplies it constantly, and every reapplication is the same mistake
-	    already reported, so only the aura first landing counts.
-	]]
+	-- A refresh is not a new shield: a healer keeping one rolling would repeat the reported mistake.
 	if category == "SHIELD" and subevent ~= "SPELL_AURA_APPLIED" then
 		return
 	end

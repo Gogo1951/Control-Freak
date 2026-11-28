@@ -1,18 +1,10 @@
 local _, ns = ...
 
 --[[
-    Peer Pressure: another player of YOUR class in your group pressed one of the
-    tracked cooldowns, so you can press yours. With the My row on, your own
-    cooldowns report too.
-
-    The rows are this flavor's Peer-Pressure-Abilities file, indexed with every
-    other ability by ns.BuildAbilityIndex, so by the time a cast reaches this
-    handler Features/Combat-Log.lua has already matched a tracked, ticked row,
-    checked the caster is in the group, opened the tab's scope gates and dropped
-    a repeat of the same cast.
-
-    The rows are class-locked, so "the caster is your class" needs no lookup of
-    the caster: the row's class against your own is the whole test.
+    Another player of YOUR class pressed a tracked cooldown, so you can press
+    yours. Combat-Log has already matched a ticked row, checked the group, opened
+    the scope gates and deduped. Rows are class-locked, so the row's class
+    against your own is the whole test.
 ]]
 local playerClass
 
@@ -37,11 +29,6 @@ function ns:HandlePeerPressure(
 		return
 	end
 
-	--[[
-	    "on Sally" only when the cast had a target who is another player: a
-	    cooldown cast on the caster, on a pet or on nothing at all reads as the
-	    plain line.
-	]]
 	local formatKey = "PEER_PRESSURE"
 	local parts = { ns.PlayerPart(sourceName, sourceGUID), ns.SpellPart(spellId, spellName) }
 	if destName and destGUID ~= sourceGUID and ns.IsPlayerGUID(destGUID) then
@@ -49,10 +36,6 @@ function ns:HandlePeerPressure(
 		parts[3] = ns.PlayerPart(destName, destGUID)
 	end
 
-	--[[
-	    The section names no mob, so no guid and no mark go to the gates: the
-	    rung filter lets a missing pair through. The affiliation bit picks the
-	    My or the Others' row, which is where the own-casts choice lives.
-	]]
+	-- The section names no mob, so no guid or mark go to the gates; the affiliation bit picks the My or Others' row.
 	ns:Alert(feature.alert, formatKey, parts, sourceFlags)
 end

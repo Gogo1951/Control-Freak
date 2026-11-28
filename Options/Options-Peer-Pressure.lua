@@ -1,6 +1,7 @@
 local _, ns = ...
 
 local L = ns.L
+local Kit = ns.OptionsKit
 
 local function Feature()
 	return ns.db.profile.peerPressure
@@ -10,14 +11,7 @@ local function Section()
 	return ns.db.profile.peerPressure.alert
 end
 
---[[
-    The Example's classmate and cooldown: a player of the character's own class
-    pressing one of that class's tracked cooldowns, since only that class ever
-    reports, so any other class would show a line this tab can never send.
-    The first ticked cooldown by name, or the first at all when every one is
-    unticked. A class with no cooldown rows falls back to the first row of any
-    class, so the Example is never blank.
-]]
+-- Example: a classmate pressing a tracked cooldown, since only the player's class ever reports. First ticked cooldown by name, else the first at all; a class with no rows falls back to the first row of any class so it is never blank.
 local function SampleCooldown()
 	local _, playerClass = UnitClass("player")
 	local own, any = {}, {}
@@ -55,13 +49,7 @@ function ns.BuildPeerPressureOptions()
 	local args = {}
 	local hidden = ns.AddFeatureScope(args, Feature, "PEER_PRESSURE_SUMMARY", "PEER_PRESSURE_ENABLE", 1, "peerPressure")
 
-	--[[
-	    The whose shape as Fears draws it: no target filter, because the line
-	    names a classmate and a cooldown rather than a mob. Both rows say what
-	    they count in their own tooltips, since neither is "everybody's casts":
-	    only your own class ever reports, and the My row has no pet to include.
-	    Both rows ship on and printing; Data/Default-Settings.lua says why.
-	]]
+	-- Like Fears: no target filter. Tooltips are their own since neither row is "everybody's casts": only your own class reports, and the My row has no pet. Both ship on and printing (Data/Default-Settings.lua says why).
 	local cooldown = SampleCooldown()
 	ns.AddWhoseAlertSection(args, "alert", Section, 20, hidden, {
 		headerKey = "PEER_PRESSURE_ALERT_HEADER",
@@ -86,15 +74,11 @@ function ns.BuildPeerPressureOptions()
 	}
 end
 
---[[
-    The Tracked Abilities sub-panel under Peer Pressure; not hidden, for the
-    reason Taunts' is not. Every class is listed, not just the player's, because
-    the default profile is shared across the account.
-]]
+-- Tracked Abilities sub-panel; not hidden, for the reason Taunts' is not. Every class is listed because the default profile is shared across the account.
 function ns.BuildPeerPressureTrackedOptions()
 	local args = {
-		abilitiesDesc = ns.OptionsDesc(L["PEER_PRESSURE_ABILITIES_DESC"], 1),
-		abilitiesDescSpace = ns.OptionsSpacer(2),
+		abilitiesDesc = Kit.Desc(L["PEER_PRESSURE_ABILITIES_DESC"], 1),
+		abilitiesDescSpace = Kit.Spacer(2),
 	}
 	ns.AddQuietStatus(args, 0.4, "peerPressure", "TAB_PEER_PRESSURE")
 
@@ -109,7 +93,7 @@ function ns.BuildPeerPressureTrackedOptions()
 
 	return {
 		type = "group",
-		name = ns.SubPanelTitle(L["TAB_PEER_PRESSURE"], L["TRACKED_HEADER"]),
+		name = Kit.SubPanelTitle(L["TAB_PEER_PRESSURE"], L["TRACKED_HEADER"]),
 		args = args,
 	}
 end

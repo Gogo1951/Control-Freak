@@ -36,7 +36,7 @@ ns.ARMOR_DEBUFFS = {
 How We Got the Data
 
 Last Validated
-	2026-10-11, WoW Forever 1.60.1.70338
+	2026-11-27, wago.tools, WoW Forever 1.60.1.71139
 
 Notes
 	- The debuffs the Armor Debuffs tool (Features/Tanking-Tools-Armor.lua) waits on before it reports a target's armor as down, and what each one needs before it counts.
@@ -54,9 +54,12 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/SpellName?build=1.60.1.70338
+	https://wago.tools/db2/SpellName?build=1.60.1.71139
 	https://wago.tools/db2/Spell?build=1.60.1.70338
 	https://wago.tools/db2/SpellEffect?build=1.60.1.70338
 	https://wago.tools/db2/SpellClassOptions?build=1.60.1.70338
-	https://wago.tools/db2/SkillLineAbility?build=1.60.1.70338
+	https://wago.tools/db2/SkillLineAbility?build=1.60.1.71139
+
+QuestieDB
+	None.
 ]]

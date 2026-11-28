@@ -332,7 +332,7 @@ ns.PEER_PRESSURE_ABILITIES = {
 How We Got the Data
 
 Last Validated
-	2026-10-28, Season of Discovery 1.15.9.70576
+	2026-11-27, wago.tools, Season of Discovery 1.15.9.70576
 
 Notes
 	- The class cooldowns the Peer Pressure tab reports when another player of your class in your group uses one, or when you do while the My Cooldowns row is on. Hand-picked, not queried. They moved here from Thanks for the Buff in October 2026.

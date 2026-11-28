@@ -267,7 +267,7 @@ ns.ABILITIES = {
 How We Got the Data
 
 Last Validated
-	2026-10-28, TBC Anniversary 2.5.6.70577
+	2026-11-27, wago.tools, TBC Anniversary 2.5.6.70577
 
 Notes
 	- Every ability Control Freak watches on TBC Anniversary, one row per checkbox in the options panel, grouped by class, with the pets' taunts and the items last.

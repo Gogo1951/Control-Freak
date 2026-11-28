@@ -44,6 +44,7 @@ read_globals = {
 	"SetCVar",
 	"UIParent",
 	"WorldFrame",
+	"issecretvalue",
 
 	-- Combat log
 	"CombatLogGetCurrentEventInfo",
@@ -71,6 +72,7 @@ read_globals = {
 	"GetNumGroupMembers",
 	"GetPartyAssignment",
 	"GetPlayerInfoByGUID",
+	"GetRaidTargetIndex",
 	"GetUnitName",
 	"IsInGroup",
 	"IsInInstance",
@@ -80,6 +82,7 @@ read_globals = {
 	"LOCALIZED_CLASS_NAMES_FEMALE",
 	"LOCALIZED_CLASS_NAMES_MALE",
 	"UnitAffectingCombat",
+	"UnitCanAttack",
 	"UnitClass",
 	"UnitClassification",
 	"UnitGroupRolesAssigned",
@@ -92,6 +95,10 @@ read_globals = {
 	"UnitIsFeignDeath",
 	"UnitLevel",
 	"UnitSex",
+
+	-- Pet bar
+	"GetPetActionInfo",
+	"NUM_PET_ACTION_SLOTS",
 
 	-- Spells, sound, and chat
 	"CHAT_PARTY_GET",

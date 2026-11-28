@@ -5,25 +5,14 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-    Scope is per feature, so each tab decides for itself, and which questions a
-    tab asks comes from ns.FEATURE_SCOPE_OPTIONS -- a feature that never asks one
-    stores no key for it, and the checks below read as false rather than needing
-    a per-feature branch here.
+    The seat questions (roleScope, groupHasTank) are checked in
+    ns:IsFeatureGateOpen but deliberately NOT in the registration test: the raid
+    Main Tank assignment fires no reliable event, so a registration keyed on it
+    could leave the combat log unhooked with nothing to correct it. Zone does
+    fire, so it can gate registration.
+]]
 
-    The seat questions -- roleScope and groupHasTank -- are checked in
-    ns:IsFeatureGateOpen but deliberately NOT in the registration test below.
-    They read the raid's Main Tank assignment and the group finder's role, and
-    while the role has PLAYER_ROLES_ASSIGNED behind it, the assignment fires
-    nothing reliable, so a registration keyed on them could still leave the combat
-    log unhooked with no event to put it right. Zone has an event that fires, so it
-    can gate registration and save the work when nothing could match.
-]]
---[[
-    Whether the General panel's group switch over this feature is on
-    (ns.FEATURE_GROUPS). A feature in no group answers yes. Anything but a
-    stored false is on, so a profile saved before the groups existed fires as
-    it did.
-]]
+-- Anything but a stored false is on, so a profile saved before the groups existed fires as it did.
 function ns.IsFeatureGroupOn(featureKey)
 	local group = ns.FEATURE_GROUP_OF[featureKey]
 	if not group then
@@ -33,11 +22,7 @@ function ns.IsFeatureGroupOn(featureKey)
 	return not groups or groups[group.key] ~= false
 end
 
---[[
-    The gates are handed the feature's table rather than its key, so the key is
-    found by identity. Ten comparisons at most, which is nothing beside the
-    seat questions the gate asks next.
-]]
+-- The gates hold the feature's table, not its key, so the key is found by identity.
 local function FeatureGroupIsOn(feature)
 	local profile = ns.db.profile
 	for featureKey in pairs(ns.FEATURE_GROUP_OF) do
@@ -65,23 +50,11 @@ local function FeatureCouldFire(feature)
 end
 
 --[[
-    Which seat the player has to be in, from the ns.ROLE_SCOPES ladder.
-
-    A feature that never asks stores no roleScope key, so the nil answers the
-    question rather than needing a per-feature branch -- the same arrangement
-    every other scope key here relies on. Every tab asks today, so nothing
-    exercises that branch; it stays because it is the contract
-    ns.FEATURE_SCOPE_OPTIONS is built on, not because a caller needs it. Do not
-    fold it into ResolveChoice's default: nil means "not asked" and has to stay
-    distinguishable from a stored rung.
-
-    TANK_HEALER is an OR rather than an AND, which is the only reading that
-    works: nobody is tanking and healing at once, so an AND would make the widest
-    seat rung mean "never".
-
-    ResolveChoice rather than a raw read, so a profile carrying a rung this
-    version no longer offers lands on ALWAYS instead of matching nothing and
-    silencing the tab.
+    A nil roleScope means "not asked", the contract ns.FEATURE_SCOPE_OPTIONS is
+    built on; don't fold it into ResolveChoice's default, or it can't be told
+    from a stored rung.
+    TANK_HEALER is an OR: nobody tanks and heals at once, so an AND would mean
+    "never". ResolveChoice sends a retired rung to ALWAYS, not to silence.
 ]]
 local function PassesRoleFilter(feature)
 	if not feature.roleScope then
@@ -100,11 +73,7 @@ local function PassesRoleFilter(feature)
 	return false
 end
 
---[[
-    skipTankCheck lets one alert through the tab's groupHasTank: an AOE taunt,
-    a maintainer decision, since the press that matters most comes the moment
-    the tank dies, which is exactly when the group stops having one.
-]]
+-- skipTankCheck (AOE taunts) is the maintainer's decision: the press that matters comes as the tank dies.
 function ns:IsFeatureGateOpen(feature, skipTankCheck)
 	if not FeatureCouldFire(feature) then
 		return false

@@ -11,15 +11,10 @@ local function Section()
 end
 
 --[[
-    Novas, on a Bad tab of its own so the General panel's Naughty List names
-    the class it is about.
-
-    Frost Nova is a ring, not a target: nothing for a ladder or a mark to apply
-    to, so this draws like AOE Taunts, and its example is the AOE line the one
-    nova in the category actually produces.
-
-    No Tracked Abilities sub-panel, unlike Bad Pets: a list holding the single
-    Frost Nova row would be the section's switch printed a second time.
+    Own tab so the General panel's Naughty List names the class. Frost Nova is a
+    ring, not a target, so it draws like AOE Taunts (no ladder or mark) with the
+    AOE example. No Tracked Abilities sub-panel: a single Frost Nova row would
+    repeat the section's switch.
 ]]
 function ns.BuildBadMagesOptions()
 	local args = {}
@@ -47,7 +42,13 @@ function ns.BuildBadMagesOptions()
 				descKey = "BAD_MAGES_WHISPER_ENABLE_DESC",
 				cooldownDescKey = "BAD_MAGES_COOLDOWN_DESC",
 				cooldowns = ns.BAD_PET_COOLDOWNS,
-				sample = { key = "NOVA_WHISPER", args = { NOVA } },
+				composer = {
+					kind = "nova",
+					values = function()
+						return { name = ns.SampleOther("MAGE"), spell = NOVA }
+					end,
+					tokens = { { "name", "MESSAGE_TOKEN_NOVA_NAME" }, { "spell", "MESSAGE_TOKEN_NOVA_SPELL" } },
+				},
 				getWhisper = function()
 					return Feature().whisper
 				end,

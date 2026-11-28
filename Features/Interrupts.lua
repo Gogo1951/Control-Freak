@@ -3,15 +3,10 @@ local _, ns = ...
 local lastTimestamp, lastSourceGUID, lastSpellId
 
 --[[
-    Era reports the interrupted spell's id as 0 on SPELL_INTERRUPT, handing over
-    only its name, so the alert could name the spell but never link it.
-    UNIT_SPELLCAST_INTERRUPTED carries the real id for the same cast, so it is
-    caught here and read back when the combat log's id is missing.
-
-    One slot rather than a table keyed by unit: the two events describe the same
-    instant, so nothing older than a moment is ever wanted, and a single record
-    cannot grow. The guid and the window together stop it answering for a
-    different mob.
+    Era reports the interrupted spell's id as 0 on SPELL_INTERRUPT (name only).
+    UNIT_SPELLCAST_INTERRUPTED carries the real id, so it is caught here and
+    read back. One slot, not a table by unit: both events describe the same
+    instant, and the guid and window stop it answering for a different mob.
 ]]
 local INTERRUPTED_CAST_WINDOW = 1
 local interruptedCast = {}

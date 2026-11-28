@@ -1,48 +1,26 @@
 local _, ns = ...
 
 --[[
-    Cold Opener Warnings, one of the Tanking Tools.
-
-    An ability avoided in the first seconds of a pull is threat that never
-    happened, at the moment threat matters most. The shape of this follows the
-    reference aura (Parry/Dodge/Miss Announcer 63+, wago.io/KVtFqses5), whose
-    description states the three filters it settled on: "only works against
-    bosses, only if you have aggro, only on abilities (not auto-attacks), and only
-    during the first 14 sec of the pull".
-
-    Only abilities is the load-bearing one. An auto-attack is dodged and parried
-    constantly against a boss and reporting those would bury the specials, so this
-    reads SPELL_MISSED and never SWING_MISSED.
-
-    THE PLAYER'S OWN OPENER, and nobody else's. A miss reports while the mob is on
-    the player or has not settled on anyone yet, and goes quiet the moment the
-    combat log has shown it on somebody else. The first seconds of a pull somebody
-    else started are unreadable from here -- no swing has named a holder yet, so
-    every other player's miss is either the tank's opener or a DPS going early and
-    nothing on the wire tells them apart. Answering only for our own cast is the
-    one case where the missing swing does not matter.
-
-    Tracked taunts are left out. A resisted opening taunt is already the Failed
-    Taunts section's line, and the same swing told twice in two different words
-    is worse than told once.
+    Cold Opener Warnings, after the reference aura (Parry/Dodge/Miss Announcer
+    63+, wago.io/KVtFqses5). Abilities only, so SPELL_MISSED and never
+    SWING_MISSED: auto-attacks are dodged constantly against a boss and would
+    bury the specials.
+    The player's OWN opener only: no swing has named a holder in a pull's first
+    seconds, so nothing on the wire tells another player's miss as the tank's
+    opener from a DPS going early. Our own cast is the one case where the
+    missing swing doesn't matter.
+    Tracked taunts are left out: a resisted opening taunt is already the Failed
+    Taunts line.
 ]]
 
 --[[
-    enemy guid -> GetTime() the mob was first seen. The pull starts the first time
-    a mob appears in the combat log while this warning is switched on, which needs
-    no event of its own and is per mob rather than per player combat state --
-    pulling a boss while trash is still up would otherwise start the clock in the
-    wrong place. Switching the warning on mid-fight therefore clocks the mobs
-    already up from that moment, which reads as one missed pull rather than a wrong
-    one.
-
-    Recorded from EITHER side of an event. A boss that opens on the tank is a
-    source before it is ever a destination, and clocking it only as a destination
-    would start the window at the tank's first swing back rather than at the pull.
-
-    Players are skipped rather than stored. Nothing asks when a player was first
-    seen, and letting them in would fill a bounded cache with entries that can
-    only evict the mobs it exists for.
+    enemy guid -> GetTime() the mob was first seen: the pull is the first time a
+    mob appears in the log while the warning is on, per mob rather than per
+    combat state (pulling a boss with trash still up would start the clock
+    wrong). Switching on mid-fight clocks the mobs already up from then.
+    Recorded from EITHER side: a boss that opens on the tank is a source before
+    a destination. Players are skipped: nothing asks, and they'd evict the mobs
+    the cache exists for.
 ]]
 local firstSeen = {}
 local firstSeenCount = 0
@@ -60,10 +38,7 @@ function ns.RememberEnemyFirstSeen(guid)
 	if ns.IsPlayerGUID(guid) then
 		return
 	end
-	--[[
-	    Emptied whole when it fills, the way the enemy-target cache is: what is lost
-	    is opener windows that had already expired.
-	]]
+	-- Emptied whole when full, like the enemy-target cache: the loss is expired opener windows.
 	if firstSeenCount >= FIRST_SEEN_LIMIT then
 		wipe(firstSeen)
 		firstSeenCount = 0
@@ -100,16 +75,12 @@ function ns:HandleColdOpener(
 		return
 	end
 
-	-- Our own cast only. See the note at the top of the file.
+	-- Our own cast only.
 	if sourceGUID ~= ns.playerGUID then
 		return
 	end
 
-	--[[
-	    Inside the window, measured from the first time anything involving this mob
-	    reached the combat log. A mob we have somehow never seen is not mid-pull, so
-	    it reports nothing rather than treating "unknown" as "just started".
-	]]
+	-- A mob never seen isn't mid-pull: report nothing rather than treat "unknown" as "just started".
 	local started = firstSeen[destGUID]
 	if not started then
 		return
@@ -119,10 +90,7 @@ function ns:HandleColdOpener(
 		return
 	end
 
-	--[[
-	    The mob has to be ours, or not yet anybody's. Being dodged by something the
-	    log has already shown on another player is not a cold opener.
-	]]
+	-- Being dodged by a mob the log already showed on another player isn't a cold opener.
 	if ns.EnemyIsOnSomeoneElse(destGUID, ns.playerGUID) then
 		return
 	end

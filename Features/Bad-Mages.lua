@@ -1,20 +1,8 @@
 local _, ns = ...
 
---[[
-    Bad Mages: the Novas alert.
+-- Bad Mages: the Novas alert. The NOVA category has one member, Frost Nova.
 
-    A frost nova on a pull scatters mobs out of the tank's threat range and off
-    whatever the group was killing, so the tank wants to know it happened without
-    reading the combat log. The NOVA ability category has exactly one member,
-    Frost Nova, so the same word runs from each flavor's
-    Data/{Game}/Abilities-{Game}.lua through here to the printed line.
-]]
-
---[[
-    mage GUID -> GetTime() of the last alert about them. One cooldown covers the
-    print, the sound, the announce and the whisper: a mage who novas every pull
-    must not fill the tank's window.
-]]
+-- mage GUID -> GetTime() of the last alert; one cooldown covers print, sound, announce and whisper.
 local lastAlert = {}
 
 ns.stateResets[#ns.stateResets + 1] = function()
@@ -34,20 +22,11 @@ function ns:HandleNova(
 )
 	local settings = feature.alert
 
-	--[[
-	    The section draws no target filter (noTarget in Options-Bad-Mages.lua):
-	    a nova is a ring. The one member of the category is AOE, so the
-	    single-target branch below is the shape of the call for a nova that does
-	    not exist yet, passed the way the event would carry it.
-	]]
+	-- No target filter (noTarget in Options-Bad-Mages.lua: a nova is a ring); the single-target branch is for a nova that doesn't exist yet.
 	local targetGUID = not ability.isAoe and destGUID or nil
 	local targetIcon = not ability.isAoe and raidIconIndex or nil
 
-	--[[
-	    The section's own gates first: a nova its switch drops must not whisper
-	    the mage, and must not use up the cooldown that would then swallow the
-	    next real one.
-	]]
+	-- Gates before the cooldown: a dropped nova must not whisper or use up the cooldown that would swallow the next real one.
 	if not ns:PassesAlertGates(settings, sourceFlags, targetGUID, targetIcon) then
 		return
 	end
@@ -78,14 +57,11 @@ function ns:HandleNova(
 
 	ns.LogWhisperStep("decide (whisper, mage)", feature.whisper, sourceName)
 
-	--[[
-	    Never whisper yourself: a mage who novaed is reading the print already.
-	    The whisper rides the same election as the other Bad tabs', so a raid
-	    with four Control Freak users sends the mage one note rather than four.
-	]]
+	-- Never whisper yourself; you're reading the print already.
 	if feature.whisper and sourceName and not ns.IsMineSource(sourceFlags) then
-		ns:QueueGroupWhisper("nova", sourceGUID, sourceName, "NOVA_WHISPER", {
-			ns.GetSpellDisplay(spellId, spellName),
+		ns:QueueGroupWhisper("nova", sourceGUID, sourceName, {
+			name = ns.ShortName(sourceName),
+			spell = ns.GetSpellDisplay(spellId, spellName, ns.GetSentString("UNKNOWN_SPELL")),
 		})
 	end
 end

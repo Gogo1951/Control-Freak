@@ -23,20 +23,12 @@ for class, hex in pairs(ns.CLASS_COLORS) do
 	CLASS_COLORS[class] = "|cff" .. hex
 end
 
---[[
-    A plain find rather than a substring compare: it runs on every combat-log line
-    and sub() would allocate a six-character string each time to throw away.
-]]
+-- A plain find, not sub(): this runs on every combat-log line and sub() would allocate a string each time.
 function ns.IsPlayerGUID(guid)
 	return type(guid) == "string" and string_find(guid, "Player", 1, true) == 1
 end
 
---[[
-    The guid answers first, and the class token is the fallback for a name that
-    has no player guid behind it. A pet's guid carries no class, so a pet is
-    colored by the class of the ability it cast: a Growl is a hunter's, a Torment
-    a warlock's.
-]]
+-- A pet's guid carries no class, so a pet is colored by the class of the ability it cast (Growl is a hunter's, Torment a warlock's).
 function ns.GetClassColor(guid, class)
 	if ns.IsPlayerGUID(guid) then
 		local _, guidClass = GetPlayerInfoByGUID(guid)
@@ -52,13 +44,7 @@ end
 -- Spell API Shims
 --------------------------------------------------------------------------------
 
---[[
-    Era hands back a bare spell name where a link belongs, so an alert prints
-    plain text where a clickable spell should be. The API is still chosen by
-    availability rather than by result; what is tested here is the SHAPE of the
-    answer, and a name is not a link. Rebuild it from the id instead of shipping
-    the name.
-]]
+-- Era hands back a bare spell name where a link belongs: test the SHAPE of the answer and rebuild the link from the id.
 local function AsSpellLink(answer, spellId)
 	if type(answer) == "string" and answer:find("|Hspell:", 1, true) then
 		return answer
@@ -83,14 +69,12 @@ function ns.GetSpellNameAndIcon(spellId)
 end
 
 --[[
-    The combat log hands us a name alongside the id, so an id this client has
-    never cached still renders as readable text rather than a nil.
-
-    A zero id is treated as no id at all. Era reports the interrupted spell of a
-    SPELL_INTERRUPT as 0, and printing that raw put a literal "[0]" in the alert
-    where the spell name belongs.
+    A zero id counts as none: Era reports a SPELL_INTERRUPT's interrupted spell
+    as 0, which printed a literal "[0]". The log's name covers an id this client
+    never cached. unknownText stands in for a spell with neither (sent lines pass
+    the other players' language).
 ]]
-function ns.GetSpellDisplay(spellId, fallbackName)
+function ns.GetSpellDisplay(spellId, fallbackName, unknownText)
 	local known = spellId and spellId ~= 0
 	if known then
 		local link = GetSpellLink(spellId)
@@ -102,7 +86,7 @@ function ns.GetSpellDisplay(spellId, fallbackName)
 	if name and name ~= "" then
 		return "[" .. name .. "]"
 	end
-	return L["UNKNOWN_SPELL"]
+	return unknownText or L["UNKNOWN_SPELL"]
 end
 
 --------------------------------------------------------------------------------
@@ -110,13 +94,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    An item's or spell's tooltip as plain lines, a right-hand column kept after
-    " >> ". kind is "item" or "spell". C_TooltipInfo hands the lines over as
-    data where the client ships its GetItemByID and GetSpellByID getters (WoW
-    Forever); elsewhere they are read off a hidden tooltip that is never shown
-    (Classic Era and TBC Anniversary). Color escapes are stripped so each line
-    reads as its words. Resolved once at load. A read can throw on an odd id, so
-    callers protect it. Diagnostics is the only reader.
+    kind is "item" or "spell". C_TooltipInfo where the client ships the ByID
+    getters (WoW Forever); elsewhere a hidden scan tooltip (Era, TBC Anniversary).
+    A read can throw on an odd id, so callers protect it. Diagnostics is the only
+    reader.
 ]]
 local SCAN_TOOLTIP_NAME = "ControlFreakScanTooltip"
 local TOOLTIP_DATA_GETTERS = C_TooltipInfo
@@ -169,12 +150,7 @@ end
 
 ns.GetTooltipLines = TOOLTIP_DATA_GETTERS and ReadTooltipData or ReadScanTooltip
 
---[[
-    An item's stat table from its link. WoW Forever ships C_Item.GetItemStats;
-    Classic Era and TBC Anniversary have only the legacy global GetItemStats,
-    which returns the same table. Resolved once at load, modern first.
-    Diagnostics is the only reader.
-]]
+-- WoW Forever ships C_Item.GetItemStats; Era and TBC Anniversary have only the legacy global, which returns the same table. Diagnostics is the only reader.
 ns.GetItemStats = C_Item.GetItemStats or GetItemStats
 
 --------------------------------------------------------------------------------
@@ -189,9 +165,10 @@ end
 -- Names
 --------------------------------------------------------------------------------
 
-function ns.ShortName(name)
+-- unknownText, when given, stands in for a missing name: a sent line passes it in the language other players read.
+function ns.ShortName(name, unknownText)
 	if not name then
-		return L["UNKNOWN_SOURCE"]
+		return unknownText or L["UNKNOWN_SOURCE"]
 	end
 	return Ambiguate(name, "short")
 end
@@ -200,11 +177,7 @@ end
 -- Combat Log Flags
 --------------------------------------------------------------------------------
 
---[[
-    Affiliation runs MINE (1), PARTY (2), RAID (4), OUTSIDER (8), so anything
-    below OUTSIDER is us or someone grouped with us. Reading the flags beats
-    UnitInParty/UnitInRaid: no API call, and it is correct for pets too.
-]]
+-- Affiliation runs MINE 1, PARTY 2, RAID 4, OUTSIDER 8, so below OUTSIDER is us or our group. Flags beat UnitInParty/UnitInRaid: no API call, and correct for pets.
 function ns.IsGroupSource(sourceFlags)
 	if not sourceFlags then
 		return false
@@ -222,12 +195,7 @@ function ns.IsPetSource(sourceFlags)
 	return bit_band(sourceFlags, COMBATLOG_OBJECT_TYPE_GUARDIAN) ~= 0
 end
 
---[[
-    Whether a cast is the player's own, which is what picks between a section's
-    My and Others' rows. MINE covers the player and the player's own pet -- that
-    is exactly what the log's MINE affiliation means -- so the pet case needs no
-    handling.
-]]
+-- MINE covers the player's own pet too, so the pet case needs no handling.
 function ns.IsMineSource(sourceFlags)
 	if not sourceFlags then
 		return false
@@ -254,30 +222,14 @@ end
 ns.UNIT_TOKENS = UNIT_TOKENS
 
 --[[
-    Who counts as a tank depends on the kind of group, because the game offers
-    two signals and only one of them was set for THIS group.
-
-    In a raid, only the Main Tank assignment counts. The raid leader set it in
-    the raid frames for this raid, and it is the one signal that means "this
-    person is tanking here". The group finder's TANK role is ignored in a raid
-    on purpose: it is a tag the player picked for a dungeon queue, it sticks to
-    the character until they change it, and a healer who last queued as a tank
-    walks into the raid still wearing it, so counting it would report that
-    healer's death as "Tank Down!". Not set up as a tank in the raid frames
-    means not a tank in a raid. So a raid where nobody is assigned Main Tank
-    has no tank as far as this add-on can tell, and every tab gated on one
-    stays quiet there until somebody assigns it.
-
-    In a party there is no Main Tank assignment, so the TANK role is the only
-    signal there is, and a player who picked it for this dungeon is saying "I
-    am tanking this".
-
-    Main Assist is deliberately not one of them. It marks the kill-order lead,
-    which is a different job.
-
-    UnitGroupRolesAssigned is guarded by availability rather than by result, so a
-    client without the group finder falls back to the assignment alone instead of
-    erroring.
+    In a raid only the Main Tank assignment counts (maintainer's rule): the
+    group finder's TANK role is a dungeon-queue tag that sticks to the character,
+    so a healer who last queued as a tank would have their death reported as
+    "Tank Down!". A raid with nobody assigned has no tank, and every tab gated on
+    one stays quiet until somebody assigns it. In a party the TANK role is the
+    only signal. Main Assist is deliberately not one (kill-order lead).
+    UnitGroupRolesAssigned is guarded by availability, so a client without the
+    group finder falls back to the assignment alone.
 ]]
 local HAS_ROLES = type(UnitGroupRolesAssigned) == "function"
 
@@ -298,27 +250,12 @@ function ns.IsPlayerTank()
 	return ns.IsUnitTank("player")
 end
 
---[[
-    The healer half of the same question, and it is thinner than the tank half on
-    purpose: there is no raid assignment for healing the way MAINTANK exists for
-    tanking, so the group finder's role is the only signal there is, and it
-    counts in a raid too, unlike the TANK role above, because there is nothing
-    better to read there. A player who never sets one is not a healer as far as
-    this add-on can tell, so a tab narrowed to healers stays quiet for them.
-]]
+-- Thinner than the tank half: no raid assignment exists for healing, so the group finder's role is the only signal and counts in a raid too. No role set means not a healer.
 function ns.IsPlayerHealer()
 	return HAS_ROLES and UnitGroupRolesAssigned("player") == "HEALER"
 end
 
---[[
-    The group unit token for a GUID, or nil if that GUID is not somebody in the
-    group. Players only: the raid and party tokens are walked and the pet ones
-    are not, so a dying pet answers nil rather than resolving to its owner.
-
-    "player" is checked first and without a walk, since it is the one GUID that
-    is always in the group and the loops below never contain it -- raid1..N do
-    include the player in a raid, but a five-man's party1..4 do not.
-]]
+-- Players only: pet tokens aren't walked, so a dying pet answers nil. "player" is checked first because the loops never contain it (raid1..N do in a raid, party1..4 don't).
 function ns.FindGroupUnit(guid)
 	if not guid then
 		return nil
@@ -348,20 +285,13 @@ function ns.FindGroupUnit(guid)
 end
 
 --[[
-    A class's name in the player's own language, from the client rather than from
-    the locale files: the client already ships all eleven, and a translation of
-    our own could disagree with the tooltip a player is reading beside it. Falls
-    back to the token so a client missing the table shows WARRIOR rather than
-    nothing.
-
-    The Tank Deaths panel sorts its class rows on this, which is what makes that
-    list alphabetical in every language instead of only in English.
-
-    sex is the 3 UnitSex and GetPlayerInfoByGUID return for a female character,
-    whose class is named differently in deDE, esES, esMX, frFR, ptBR and ruRU;
-    anything else, a class rather than a person included, reads the male table.
-    The client's female column is blank in enUS and itIT, so a blank answer
-    falls through to the male name rather than opening a line on nothing.
+    The client's own class names, not our locale files: a translation of our own
+    could disagree with the tooltip beside it. Falls back to the token. The Tank
+    Deaths panel sorts its class rows on this, so the list is alphabetical in
+    every language.
+    sex 3 (UnitSex, GetPlayerInfoByGUID) reads the female table, which differs in
+    deDE, esES, esMX, frFR, ptBR and ruRU; anything else reads the male one. The
+    female column is blank in enUS and itIT, so blank falls through to male.
 ]]
 local function NonBlank(names, class)
 	local name = names and names[class]
@@ -378,17 +308,10 @@ function ns.ClassName(class, sex)
 end
 
 --[[
-    Whether anybody is tanking for this group right now: somebody ns.IsUnitTank
-    says is tanking (Main Tank in a raid, the group finder's TANK role in a
-    party), connected, and alive.
-
-    Alive is the load-bearing word. A dead tank is the moment a pet holding a mob
-    is doing the group a favor, so a feature gated on this has to go quiet then
-    rather than scold whoever picked the mob up.
-
-    Answered once per frame and reused. It walks the raid with several API calls
-    per member, and a busy combat-log frame asks it repeatedly for an answer that
-    cannot change between two lines sharing a timestamp.
+    Alive is the load-bearing word: a dead tank is when a pet holding a mob is
+    doing the group a favor, so a gated feature must go quiet then. Answered once
+    per frame: it walks the raid with several API calls per member, and the
+    answer can't change within one timestamp.
 ]]
 local groupHasTankFrame, groupHasTankAnswer
 
@@ -424,11 +347,7 @@ function ns.GroupHasTank()
 	return answer
 end
 
---[[
-    The unit token for a GUID, but only if that unit is tanking. The walk itself
-    is ns.FindGroupUnit's, so the two cannot disagree about who counts as being
-    in the group.
-]]
+-- The walk is ns.FindGroupUnit's, so the two can't disagree about who is in the group.
 function ns.FindTankUnit(guid)
 	local unit = ns.FindGroupUnit(guid)
 	if unit and ns.IsUnitTank(unit) then
@@ -442,13 +361,9 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    A value a profile stored that its list no longer offers -- because the list was
-    edited between versions -- resolves to the default rather than staying
-    something the player can neither see nor choose again.
-
-    Read by the options dropdown AND by the code that acts on the value, so the
-    two can never disagree: without it, trimming 15 seconds off the cooldown ladder
-    would leave an old profile showing a blank dropdown while still waiting 15.
+    A stored value its list no longer offers resolves to the default. Read by the
+    dropdown AND the code acting on it, so they can't disagree: trimming 15s off
+    the cooldown ladder would otherwise leave a blank dropdown still waiting 15.
 ]]
 function ns.ResolveChoice(value, ladder, default)
 	for _, seconds in ipairs(ladder) do
