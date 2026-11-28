@@ -52,9 +52,17 @@ local function ForeverSection(featureKey, sectionKey)
 	return section
 end
 
--- Bad-Pets.lua runs the pet check itself, the same on both games; this only answers whether the page has it on.
+-- Bad-Pets.lua runs the pet check itself, the same on both games; this only answers whether the page has it on. It follows the My Pet's Taunts row too (issue #30): a row neither printing nor announcing turns the reminder off.
 function ns.IsForeverPetCheckOn()
-	return ForeverSection("taunts", "taunt") ~= nil and ns.db.profile.forever.taunts.petCheck == true
+	local section = ForeverSection("taunts", "taunt")
+	if not section or ns.db.profile.forever.taunts.petCheck ~= true then
+		return false
+	end
+	local row = section.pet
+	if not row then
+		return false
+	end
+	return row.print == true or ns.ResolveChoice(row.announce, ns.ANNOUNCE_SCOPES, ns.ANNOUNCE_SCOPE_DEFAULT) ~= "NEVER"
 end
 
 --------------------------------------------------------------------------------
@@ -167,6 +175,26 @@ end
 local kick = {}
 local stop = {}
 
+local function IsLogging()
+	return ns.diagnostics and ns.diagnostics.logging and ns.LogEventNow
+end
+
+-- Steps go to the diagnostics log so a "my kick wasn't announced" report answers itself. Callers pass raw values and a constant label, never a built string: off has to mean off.
+local function LogInterruptStep(step, ...)
+	if IsLogging() then
+		ns:LogEventNow("FOREVER_INTERRUPT", step, ...)
+	end
+end
+
+-- A kick whose frame has passed can never match again (GetTime only grows), so its miss is logged once, when the next kick or enemy stop shows the frame is over.
+local function LogMissedKick(now)
+	if not IsLogging() or not kick.at or kick.at == now or kick.missLogged then
+		return
+	end
+	kick.missLogged = true
+	LogInterruptStep("not counted, no enemy cast stopped in the kick's frame (spellId, kickAt)", kick.spellId, kick.at)
+end
+
 local function TryInterruptMatch()
 	if not kick.at or kick.at ~= stop.at then
 		return
@@ -177,8 +205,10 @@ local function TryInterruptMatch()
 
 	local settings = ForeverSection("interrupts", "alert")
 	if not settings then
+		LogInterruptStep("matched, but the Interrupts alert is off (spellId)", spellId)
 		return
 	end
+	LogInterruptStep("matched (spellId, name, hidden, mark)", spellId, name, hidden, mark)
 	local parts = { PlayerSource(), ns.SpellPart(spellId) }
 	DeliverAboutMob(settings, "FOREVER_INTERRUPT", "FOREVER_INTERRUPT_NO_TARGET", parts, "mine", name, hidden, mark)
 end
@@ -188,15 +218,25 @@ local function IsGroupUnit(unit)
 	return unit == "player" or unit == "pet" or unit:find("^party") ~= nil or unit:find("^raid") ~= nil
 end
 
-local function OnEnemyCastStopped(unit)
-	if type(unit) ~= "string" or IsGroupUnit(unit) or UnitCanAttack("player", unit) == false then
+-- The log drops these events raw (Diagnostics/Event-Log.lua), so every stop outside the group is written back here, the ignored ones with why.
+local function OnEnemyCastStopped(event, unit, ...)
+	if type(unit) ~= "string" or IsGroupUnit(unit) then
+		return
+	end
+	if IsLogging() then
+		ns:LogEventNow(event, unit, ...)
+	end
+	if UnitCanAttack("player", unit) == false then
+		LogInterruptStep("stop ignored, not an enemy (unit)", unit)
 		return
 	end
 	local now = GetTime()
+	LogMissedKick(now)
 	local rawName = GetUnitName(unit, false)
 	local name = ReadableName(rawName)
 	-- The same stop seen through a second unit only fills in what the first could not read.
 	if stop.at == now and stop.name then
+		LogInterruptStep("stop ignored, already read through another unit (unit)", unit)
 		return
 	end
 	stop.at = now
@@ -206,12 +246,12 @@ local function OnEnemyCastStopped(unit)
 	TryInterruptMatch()
 end
 
-function ns:OnUnitSpellcastInterrupted(unit)
-	OnEnemyCastStopped(unit)
+function ns:OnUnitSpellcastInterrupted(...)
+	OnEnemyCastStopped("UNIT_SPELLCAST_INTERRUPTED", ...)
 end
 
-function ns:OnUnitSpellcastChannelStop(unit)
-	OnEnemyCastStopped(unit)
+function ns:OnUnitSpellcastChannelStop(...)
+	OnEnemyCastStopped("UNIT_SPELLCAST_CHANNEL_STOP", ...)
 end
 
 --------------------------------------------------------------------------------
@@ -239,8 +279,12 @@ function ns:OnUnitSpellcastSucceeded(unit, castGUID, spellId)
 		HandlePlayerTaunt(entry, Readable(castGUID), spellId)
 	end
 	if ns.INTERRUPT_SPELLS[spellId] then
-		kick.at = GetTime()
+		local now = GetTime()
+		LogMissedKick(now)
+		wipe(kick)
+		kick.at = now
 		kick.spellId = spellId
+		LogInterruptStep("kick (spellId, kickAt)", spellId, now)
 		TryInterruptMatch()
 	end
 end

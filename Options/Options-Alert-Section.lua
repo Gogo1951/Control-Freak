@@ -110,8 +110,9 @@ local function Trim(value)
 end
 
 local MESSAGE_CAPTION_WIDTH = 0.9
+local MESSAGE_MARKER_WIDTH = 0.15
 local MESSAGE_SIGN_WIDTH = 0.65
-local MESSAGE_INPUT_WIDTH = Kit.ROW_WIDTH - MESSAGE_CAPTION_WIDTH - MESSAGE_SIGN_WIDTH
+local MESSAGE_INPUT_WIDTH = Kit.ROW_WIDTH - MESSAGE_CAPTION_WIDTH - MESSAGE_MARKER_WIDTH - MESSAGE_SIGN_WIDTH
 local SEND_TEST_WIDTH = 1.0
 
 local function UnderBox(order, hidden, line)
@@ -169,6 +170,8 @@ local function AddWhisperComposer(args, prefix, order, hidden, composer)
 
 	args[prefix .. "WhisperMessage"] = Kit.Row(order + 0.05, hidden, {
 		Kit.Label(L["MESSAGE_CAPTION"], nil, MESSAGE_CAPTION_WIDTH, L["MESSAGE_CAPTION_DESCRIPTION"]),
+		-- The marker every sent line leads with, drawn as the mark; like the sign-off, outside the box.
+		Kit.Label(Kit.Markers(ns.TARGET_MARKER), nil, MESSAGE_MARKER_WIDTH, L["MESSAGE_SIGN_DESCRIPTION"]),
 		{
 			type = "input",
 			name = "",

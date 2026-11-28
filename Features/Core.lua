@@ -119,82 +119,7 @@ ns.UpdateCombatLogRegistration = UpdateCombatLogRegistration
 -- Saved Variables
 --------------------------------------------------------------------------------
 
---[[
-    MIGRATION (remove after 2026-11-27): Parries left Tanking Tools for the Bad
-    Parry Monkeys tab. A player who tuned the section keeps their settings, and
-    one who had it running (Tanking Tools on, Parries not switched off) keeps it
-    running, with Tanking Tools' scope answers and the whisper the old section
-    shipped on. The flag stops it running twice,
-    since a profile that never saved a Parries change leaves nothing to clear.
-]]
-local function MergeInto(target, source)
-	for key, value in pairs(source) do
-		if type(value) == "table" and type(target[key]) == "table" then
-			MergeInto(target[key], value)
-		else
-			target[key] = value
-		end
-	end
-end
-
-local function MigrateParries(profile)
-	if profile.parriesMigrated then
-		return
-	end
-	profile.parriesMigrated = true
-
-	local tankingTools = profile.tankingTools
-	local old = tankingTools.parry
-	tankingTools.parry = nil
-
-	local feature = profile.badParryMonkeys
-	if old then
-		MergeInto(feature.alert, old)
-	end
-	if tankingTools.enabled then
-		feature.enabled = true
-		feature.alert.whisper = not (old and old.whisper == false)
-		feature.roleScope = tankingTools.roleScope
-		feature.groupHasTank = tankingTools.groupHasTank
-		feature.instanceOnly = tankingTools.instanceOnly
-	end
-end
-
---[[
-    MIGRATION (remove after 2026-11-27): an alert row's one destination,
-    { enabled, output }, became { print, announce }. A row switched off stays
-    off. Otherwise it keeps printing, and an old Party Only or whole-group
-    announce keeps announcing there, with the print as its fallback. A row the
-    profile never changed holds neither old key, and the new defaults already
-    mean what the old ones did. Runs after MigrateParries, which can carry an
-    old-shape row into Bad Parry Monkeys.
-]]
-local OLD_OUTPUT_ANNOUNCE = { PRINT = "NEVER", PARTY = "PARTY", ANNOUNCE = "GROUP" }
-local ROW_KEYS = { "mine", "others", "short", "long" }
-
-local function MigrateRowOutputs(profile)
-	for _, featureKey in ipairs(ns.FEATURE_KEYS) do
-		for _, section in pairs(profile[featureKey]) do
-			if type(section) == "table" then
-				for _, rowKey in ipairs(ROW_KEYS) do
-					local row = section[rowKey]
-					if type(row) == "table" and (row.output ~= nil or row.enabled ~= nil) then
-						if row.enabled == false then
-							row.print, row.announce = false, "NEVER"
-						else
-							row.print, row.announce = true, OLD_OUTPUT_ANNOUNCE[row.output] or "NEVER"
-						end
-						row.enabled, row.output = nil, nil
-					end
-				end
-			end
-		end
-	end
-end
-
 function ns:ApplyProfile()
-	MigrateParries(ns.db.profile) -- MIGRATION (remove after 2026-11-27)
-	MigrateRowOutputs(ns.db.profile) -- MIGRATION (remove after 2026-11-27)
 	UpdateCombatLogRegistration()
 	ns:ApplyMinimapButton()
 	ns.RefreshSettings()
@@ -320,8 +245,9 @@ end
     Whether any row under a raw saved node announces, walking the shipped
     defaults so every row is found, Forever's and Tanking Tools' included. A
     row still in the shape before Print and Announce ({ enabled, output }) is
-    read the way MigrateRowOutputs will read it.
+    read the way that shape announced.
 ]]
+local OLD_OUTPUT_ANNOUNCE = { PRINT = "NEVER", PARTY = "PARTY", ANNOUNCE = "GROUP" }
 
 local function HasAnnounceOn(raw, defaults)
 	for key, default in pairs(defaults) do
